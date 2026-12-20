@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261220b" />
 </head>
 <body>
   <div class="top-bar">
@@ -41,6 +41,7 @@
       <div class="header-end">
         <button type="button" class="icon-btn switch-pill" data-lang-toggle title="تبديل اللغة">EN</button>
         <button type="button" class="icon-btn switch-pill" data-curr-toggle title="تبديل العملة">EGP</button>
+        <div class="auth-header-slot" data-auth-slot="header"></div>
         <a href="wishlist.html" class="icon-btn" aria-label="Wishlist">
           <span>♡</span>
           <span class="badge-count" data-wish-count>0</span>
@@ -71,6 +72,7 @@
       </nav>
     </div>
     <div>
+      <div class="auth-mobile-slot" data-auth-slot="mobile"></div>
       <div class="mobile-controls-row">
         <button type="button" class="btn btn-outline btn-sm" data-lang-toggle>EN</button>
         <button type="button" class="btn btn-outline btn-sm" data-curr-toggle>EGP</button>
@@ -80,10 +82,47 @@
   </div>
 
   <main>
-    <!-- 1. FULL-SCREEN EDITORIAL HERO (AI Models Wearing AMPORT Hoodies) -->
+    <!-- 1. FULL-SCREEN EDITORIAL HERO (4:3 Streetwear Photo) -->
     <section class="hero-editorial">
-      <img class="hero-bg-media" src="assets/hero-desktop.jpg" alt="موديلز يرتدون هودي AMPORT Batch 001 بالأسود والرمادي" />
+      <picture class="hero-picture">
+        <source media="(max-width: 767px)" srcset="assets/hero-mobile.webp" type="image/webp" width="1024" height="768" />
+        <img
+          class="hero-bg-media"
+          src="assets/hero-desktop.webp"
+          alt="أربعة شباب يرتدون هوديز AMPORT بالأسود والبرجندي والرمادي في شارع ليلي"
+          width="1024"
+          height="768"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </picture>
       <div class="hero-scrim"></div>
+      <div class="hero-frame" aria-hidden="true">
+        <div class="hero-frame-edge hero-frame-edge--top">
+          <div class="hero-frame-track hero-frame-track--right">
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          </div>
+        </div>
+        <div class="hero-frame-edge hero-frame-edge--right">
+          <div class="hero-frame-track hero-frame-track--down">
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          </div>
+        </div>
+        <div class="hero-frame-edge hero-frame-edge--bottom">
+          <div class="hero-frame-track hero-frame-track--left">
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          </div>
+        </div>
+        <div class="hero-frame-edge hero-frame-edge--left">
+          <div class="hero-frame-track hero-frame-track--up">
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+            <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          </div>
+        </div>
+      </div>
       <div class="container hero-content">
         <div class="hero-inner-grid">
           <div>
@@ -154,6 +193,62 @@
               <a href="shop.html" class="btn btn-outline" data-i18n="hero_cta_shop">تصفّح المتجر</a>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3B. CUSTOMER COMMUNITY CAROUSEL (Synced with assets/community/community.json) -->
+    <section id="community-gallery" class="section community-section" aria-labelledby="community-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">COMMUNITY // WORN IN REAL LIFE</span>
+          <div class="section-head-row">
+            <div>
+              <h2 id="community-title" class="section-title">AMPORT FAMILY // WORN EVERYWHERE</h2>
+              <p class="section-desc" style="margin-top:8px;">
+                ناس لبست AMPORT وصوّرت بيه. تاج <span class="en-cond" style="color:var(--pure-white);">@amport.eg</span> وهنضيفك هنا.
+              </p>
+            </div>
+            <div class="community-arrows" aria-label="التحكم في معرض الصور">
+              <button type="button" class="icon-btn community-arrow-btn" data-community-prev aria-label="السابق">→</button>
+              <button type="button" class="icon-btn community-arrow-btn" data-community-next aria-label="التالي">←</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="community-track" data-community-track tabindex="0" role="region" aria-label="صور عملاء AMPORT">
+          <article class="community-card">
+            <div class="community-photo-box">
+              <img src="assets/community/01.jpg" width="400" height="500" loading="lazy" decoding="async" alt="عميل يرتدي هودي AMPORT @amport.eg" />
+            </div>
+            <div class="community-card-meta">
+              <span class="community-handle">@amport.eg</span>
+            </div>
+          </article>
+          <article class="community-card">
+            <div class="community-photo-box">
+              <img src="assets/community/02.jpg" width="400" height="500" loading="lazy" decoding="async" alt="عميل يرتدي هودي AMPORT @amport.eg" />
+            </div>
+            <div class="community-card-meta">
+              <span class="community-handle">@amport.eg</span>
+            </div>
+          </article>
+          <article class="community-card">
+            <div class="community-photo-box">
+              <img src="assets/community/03.jpg" width="400" height="500" loading="lazy" decoding="async" alt="عميل يرتدي هودي AMPORT @amport.eg" />
+            </div>
+            <div class="community-card-meta">
+              <span class="community-handle">@amport.eg</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="community-footer">
+          <div class="community-actions">
+            <a href="https://ig.me/m/amport.eg" target="_blank" rel="noopener noreferrer" class="btn btn-burgundy btn-sm">ابعت صورتك</a>
+            <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">أو ابعتها على واتساب</a>
+          </div>
+          <p class="community-consent-note">بننشر صورك بموافقتك فقط.</p>
         </div>
       </div>
     </section>
@@ -320,10 +415,11 @@
     </aside>
   </div>
 
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="js/config.js"></script>
   <script src="js/store-data.js"></script>
   <script src="js/i18n.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/store.js?v=20261220b"></script>
+  <script src="js/main.js?v=20261220b"></script>
 </body>
 </html>

@@ -17,5 +17,7 @@ window.AMPORT_CONFIG = {
   TAX_CARD: "[رقم البطاقة الضريبية]",
   // Optional Analytics / Pixel IDs (loaded only with cookie consent)
   META_PIXEL_ID: "",
-  GA_MEASUREMENT_ID: ""
+  GA_MEASUREMENT_ID: "",
+  // Google Identity Services Client ID
+  GOOGLE_CLIENT_ID: "452956702998-ivve5qvsvi174l08a3bbfep4cmkqn6o3.apps.googleusercontent.com"
 };

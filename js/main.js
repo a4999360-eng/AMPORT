@@ -906,9 +906,431 @@
       renderSummary();
     });
 
-    populateGovs();
+    if (govSelect) populateGovs();
     renderSummary();
     updatePayHint("cod");
+    prefillCheckoutFromUser();
+  }
+
+  function prefillCheckoutFromUser() {
+    const user = S.getUser();
+    if (!user) return;
+    const form = document.querySelector("[data-checkout-form]");
+    if (!form) return;
+    const nameInput = form.querySelector("[name='name']");
+    const emailInput = form.querySelector("[name='email']");
+    if (nameInput && !nameInput.value.trim() && user.name) nameInput.value = user.name;
+    if (emailInput && !emailInput.value.trim() && user.email) emailInput.value = user.email;
+  }
+
+  // --------------------------------------------------------------------------
+  // 7. Google Identity Services & Customer Account Menu
+  // --------------------------------------------------------------------------
+  let gsiInitialized = false;
+  let accountMenuOpen = false;
+  let accountOutsideBound = false;
+
+  window.handleCredentialResponse = function (response) {
+    if (!response || !response.credential) return;
+    const payload = S.parseJwt(response.credential);
+    if (!payload) return;
+    payload.provider = "google";
+    accountMenuOpen = false;
+    S.setUser(payload);
+    prefillCheckoutFromUser();
+    showToast(isAr() ? `أهلاً، ${payload.name}` : `Welcome, ${payload.name}`);
+  };
+
+  function getUserInitial(user) {
+    const raw = String((user && (user.name || user.email)) || "").trim();
+    if (!raw) return "U";
+    return raw.charAt(0).toUpperCase();
+  }
+
+  function buildSignedInNode(user, compact) {
+    const wrap = document.createElement("div");
+    wrap.className = "user-pill";
+
+    if (user.picture && /^https:\/\//i.test(user.picture)) {
+      const img = document.createElement("img");
+      img.className = "user-avatar";
+      img.src = user.picture;
+      img.alt = user.name || "User";
+      img.referrerPolicy = "no-referrer";
+      wrap.appendChild(img);
+    }
+
+    const span = document.createElement("span");
+    span.className = "user-greeting";
+    const firstName = String(user.name || "").split(" ")[0] || user.email || "Member";
+    span.textContent = isAr()
+      ? `أهلاً، ${compact ? firstName : user.name || firstName}`
+      : `Hi, ${compact ? firstName : user.name || firstName}`;
+    wrap.appendChild(span);
+
+    const outBtn = document.createElement("button");
+    outBtn.type = "button";
+    outBtn.className = "user-logout-btn";
+    outBtn.textContent = isAr() ? "خروج" : "Sign out";
+    outBtn.addEventListener("click", () => {
+      S.logoutUser();
+      showToast(isAr() ? "تم تسجيل الخروج" : "Signed out");
+    });
+    wrap.appendChild(outBtn);
+
+    return wrap;
+  }
+
+  function renderGoogleButtonInto(mountEl, widthPx) {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      if (!gsiInitialized && CFG.GOOGLE_CLIENT_ID) {
+        window.google.accounts.id.initialize({
+          client_id: CFG.GOOGLE_CLIENT_ID,
+          callback: window.handleCredentialResponse,
+          auto_prompt: false
+        });
+        gsiInitialized = true;
+      }
+      mountEl.innerHTML = "";
+      window.google.accounts.id.renderButton(mountEl, {
+        type: "standard",
+        shape: "rectangular",
+        theme: "filled_black",
+        text: "signin_with",
+        size: "large",
+        width: widthPx || 280,
+        locale: isAr() ? "ar" : "en"
+      });
+      return true;
+    }
+    return false;
+  }
+
+  function ensureAccountBackdrop() {
+    let bd = document.getElementById("amport-account-backdrop");
+    if (bd) return bd;
+    bd = document.createElement("div");
+    bd.id = "amport-account-backdrop";
+    bd.className = "account-backdrop";
+    bd.addEventListener("click", () => closeAccountMenu(false));
+    document.body.appendChild(bd);
+    return bd;
+  }
+
+  function syncAccountOpenState(returnFocus) {
+    const header = document.querySelector(".site-header");
+    const trigger = document.querySelector(".account-trigger-btn");
+    const panel = document.getElementById("amport-account-panel");
+    const bd = ensureAccountBackdrop();
+
+    if (header) header.classList.toggle("has-account-open", accountMenuOpen);
+    if (trigger) trigger.setAttribute("aria-expanded", String(accountMenuOpen));
+    if (panel) panel.classList.toggle("is-open", accountMenuOpen);
+    bd.classList.toggle("is-open", accountMenuOpen);
+
+    if (accountMenuOpen && panel) {
+      const firstFocusable = panel.querySelector("button, a, input");
+      if (firstFocusable) setTimeout(() => firstFocusable.focus(), 10);
+    } else if (!accountMenuOpen && returnFocus && trigger) {
+      trigger.focus();
+    }
+  }
+
+  function closeAccountMenu(returnFocus) {
+    if (!accountMenuOpen) return;
+    accountMenuOpen = false;
+    syncAccountOpenState(returnFocus);
+  }
+
+  function bindGlobalAccountListeners() {
+    if (accountOutsideBound) return;
+    accountOutsideBound = true;
+
+    document.addEventListener("click", (e) => {
+      if (!accountMenuOpen) return;
+      const slot = document.querySelector("[data-auth-slot='header']");
+      if (slot && !slot.contains(e.target)) {
+        closeAccountMenu(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && accountMenuOpen) {
+        e.preventDefault();
+        closeAccountMenu(true);
+      }
+    });
+  }
+
+  function createUserIconSvg() {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "square");
+    svg.setAttribute("stroke-linejoin", "miter");
+    svg.setAttribute("aria-hidden", "true");
+
+    const circle = document.createElementNS(svgNS, "circle");
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "8");
+    circle.setAttribute("r", "4");
+
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", "M4 20c0-4 3.6-7 8-7s8 3 8 7");
+
+    svg.appendChild(circle);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function renderHeaderAccountWidget(slot, user) {
+    const ar = isAr();
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "account-trigger-btn";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", String(accountMenuOpen));
+    trigger.setAttribute("aria-controls", "amport-account-panel");
+    trigger.setAttribute(
+      "aria-label",
+      user ? (ar ? `حسابك: ${user.name || user.email}` : `Account: ${user.name || user.email}`) : ar ? "حسابك" : "Account"
+    );
+
+    if (user) {
+      const initialSpan = document.createElement("span");
+      initialSpan.className = "account-initial";
+      initialSpan.textContent = getUserInitial(user);
+      trigger.appendChild(initialSpan);
+    } else {
+      trigger.appendChild(createUserIconSvg());
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      accountMenuOpen = !accountMenuOpen;
+      syncAccountOpenState(false);
+    });
+
+    const panel = document.createElement("div");
+    panel.id = "amport-account-panel";
+    panel.className = "account-panel" + (accountMenuOpen ? " is-open" : "");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "false");
+    panel.setAttribute("aria-labelledby", "amport-account-title");
+
+    // Header row inside panel
+    const head = document.createElement("div");
+    head.className = "account-panel-head";
+
+    const title = document.createElement("h2");
+    title.id = "amport-account-title";
+    title.className = "account-panel-title";
+    title.textContent = ar ? "حسابك" : "ACCOUNT";
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "account-close-btn";
+    closeBtn.setAttribute("aria-label", ar ? "إغلاق" : "Close");
+    closeBtn.textContent = "✕";
+    closeBtn.addEventListener("click", () => closeAccountMenu(true));
+
+    head.appendChild(title);
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
+
+    let needsRetry = false;
+
+    if (user) {
+      const meta = document.createElement("div");
+      meta.className = "account-user-meta";
+      meta.textContent = user.email ? `${user.name || ""} · ${user.email}` : user.name || "";
+      panel.appendChild(meta);
+
+      const menu = document.createElement("div");
+      menu.className = "account-menu-list";
+
+      const ordersLink = document.createElement("a");
+      ordersLink.className = "account-menu-link";
+      ordersLink.href = "track.html";
+      ordersLink.innerHTML = `<span>${ar ? "طلباتي" : "My Orders"}</span><span>←</span>`;
+
+      const wishLink = document.createElement("a");
+      wishLink.className = "account-menu-link";
+      wishLink.href = "wishlist.html";
+      wishLink.innerHTML = `<span>${ar ? "المفضلة" : "Wishlist"}</span><span>♡</span>`;
+
+      const logoutBtn = document.createElement("button");
+      logoutBtn.type = "button";
+      logoutBtn.className = "account-menu-btn";
+      logoutBtn.innerHTML = `<span>${ar ? "تسجيل الخروج" : "Sign out"}</span><span>✕</span>`;
+      logoutBtn.addEventListener("click", () => {
+        accountMenuOpen = false;
+        S.logoutUser();
+        syncAccountOpenState(true);
+        showToast(ar ? "تم تسجيل الخروج" : "Signed out");
+      });
+
+      menu.appendChild(ordersLink);
+      menu.appendChild(wishLink);
+      menu.appendChild(logoutBtn);
+      panel.appendChild(menu);
+    } else {
+      const gsiMount = document.createElement("div");
+      gsiMount.id = "user-profile";
+      gsiMount.className = "account-gsi-wrap";
+      panel.appendChild(gsiMount);
+
+      if (!renderGoogleButtonInto(gsiMount, 280)) {
+        needsRetry = true;
+        const loading = document.createElement("span");
+        loading.style.fontSize = "0.78rem";
+        loading.style.color = "var(--grey)";
+        loading.textContent = ar ? "جاري تحميل تسجيل دخول Google..." : "Loading Google Sign-In...";
+        gsiMount.appendChild(loading);
+      }
+
+      const divider = document.createElement("div");
+      divider.className = "account-divider";
+      divider.textContent = ar ? "أو" : "OR";
+      panel.appendChild(divider);
+
+      const form = document.createElement("form");
+      form.className = "account-email-form";
+
+      const emailInput = document.createElement("input");
+      emailInput.type = "email";
+      emailInput.required = true;
+      emailInput.className = "field-input";
+      emailInput.autocomplete = "email";
+      emailInput.placeholder = ar ? "البريد الإلكتروني" : "Email address";
+
+      const passInput = document.createElement("input");
+      passInput.type = "password";
+      passInput.required = true;
+      passInput.minLength = 6;
+      passInput.className = "field-input";
+      passInput.autocomplete = "current-password";
+      passInput.placeholder = ar ? "كلمة المرور (6 أحرف على الأقل)" : "Password (min 6 chars)";
+
+      const submitBtn = document.createElement("button");
+      submitBtn.type = "submit";
+      submitBtn.className = "btn btn-primary btn-sm";
+      submitBtn.textContent = ar ? "تسجيل الدخول" : "Sign in";
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const pass = passInput.value;
+        if (!email || pass.length < 6) {
+          showToast(ar ? "أدخل بريد صحيح وكلمة مرور 6 أحرف على الأقل" : "Enter valid email and 6+ char password");
+          return;
+        }
+        const displayName = email.split("@")[0];
+        accountMenuOpen = false;
+        S.setUser({
+          sub: "email:" + email,
+          name: displayName,
+          email: email,
+          picture: "",
+          provider: "email"
+        });
+        prefillCheckoutFromUser();
+        showToast(ar ? `أهلاً، ${displayName}` : `Welcome, ${displayName}`);
+      });
+
+      form.appendChild(emailInput);
+      form.appendChild(passInput);
+      form.appendChild(submitBtn);
+      panel.appendChild(form);
+
+      const note = document.createElement("p");
+      note.className = "account-guest-note";
+      note.textContent = ar ? "الشراء متاح كضيف بدون حساب" : "Guest checkout is available without an account";
+      panel.appendChild(note);
+    }
+
+    slot.appendChild(trigger);
+    slot.appendChild(panel);
+    ensureAccountBackdrop();
+    bindGlobalAccountListeners();
+    return needsRetry;
+  }
+
+  function renderAuthSlots() {
+    const slots = document.querySelectorAll("[data-auth-slot]");
+    if (slots.length === 0) return;
+
+    const user = S.getUser();
+    let needsGsiRetry = false;
+
+    slots.forEach((slot) => {
+      const kind = slot.getAttribute("data-auth-slot");
+      slot.innerHTML = "";
+
+      if (kind === "header") {
+        if (renderHeaderAccountWidget(slot, user)) needsGsiRetry = true;
+        return;
+      }
+
+      if (kind === "mobile") {
+        return;
+      }
+
+      if (user) {
+        if (kind === "checkout") {
+          const info = document.createElement("span");
+          info.style.fontSize = "0.84rem";
+          info.style.color = "var(--grey)";
+          info.textContent = isAr()
+            ? `تم ربط بيانات الطلب بحسابك (${user.email}):`
+            : `Signed in (${user.email}):`;
+          slot.appendChild(info);
+        }
+        slot.appendChild(buildSignedInNode(user, false));
+      } else if (kind === "checkout") {
+        const label = document.createElement("span");
+        label.style.fontSize = "0.84rem";
+        label.style.color = "var(--grey)";
+        label.textContent = isAr()
+          ? "سجّل الدخول بجوجل لملء الاسم والإيميل تلقائيًا (أو كمل كضيف):"
+          : "Sign in with Google to auto-fill name & email (or continue as guest):";
+        slot.appendChild(label);
+
+        const mount = document.createElement("div");
+        mount.className = "gsi-btn-mount";
+        mount.id = "user-profile-checkout";
+        slot.appendChild(mount);
+
+        if (!renderGoogleButtonInto(mount, 280)) {
+          needsGsiRetry = true;
+          const fallback = document.createElement("span");
+          fallback.style.fontSize = "0.75rem";
+          fallback.style.color = "var(--grey)";
+          fallback.textContent = isAr() ? "جاري تحميل دخول Google..." : "Loading Google Sign-In...";
+          mount.appendChild(fallback);
+        }
+      }
+    });
+
+    if (needsGsiRetry && !renderAuthSlots._retrying) {
+      renderAuthSlots._retrying = true;
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts++;
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          clearInterval(timer);
+          renderAuthSlots._retrying = false;
+          renderAuthSlots();
+        } else if (attempts >= 25) {
+          clearInterval(timer);
+          renderAuthSlots._retrying = false;
+        }
+      }, 250);
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -974,6 +1396,145 @@
   }
 
   // --------------------------------------------------------------------------
+  // 8. Customer Community Carousel (assets/community/community.json)
+  // --------------------------------------------------------------------------
+  function setupCommunityControls(section, track) {
+    if (section.dataset.carouselBound === "1") return;
+    section.dataset.carouselBound = "1";
+
+    const prevBtn = section.querySelector("[data-community-prev]");
+    const nextBtn = section.querySelector("[data-community-next]");
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function getStepPx() {
+      const firstCard = track.querySelector(".community-card");
+      return firstCard ? firstCard.getBoundingClientRect().width + 16 : 300;
+    }
+
+    function scrollCarousel(forward) {
+      const dirMul = document.documentElement.dir === "rtl" ? -1 : 1;
+      const delta = getStepPx() * (forward ? 1 : -1) * dirMul;
+      track.scrollBy({
+        left: delta,
+        behavior: reduceMotion ? "auto" : "smooth"
+      });
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => scrollCarousel(false));
+    if (nextBtn) nextBtn.addEventListener("click", () => scrollCarousel(true));
+
+    if (!reduceMotion && track.children.length > 1) {
+      let paused = false;
+      const pause = () => { paused = true; };
+      const resume = () => { paused = false; };
+
+      section.addEventListener("mouseenter", pause);
+      section.addEventListener("mouseleave", resume);
+      track.addEventListener("touchstart", pause, { passive: true });
+      track.addEventListener("touchend", resume, { passive: true });
+      section.addEventListener("focusin", pause);
+      section.addEventListener("focusout", resume);
+
+      setInterval(() => {
+        if (paused || section.hidden || track.children.length <= 1) return;
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll <= 4) return;
+        if (Math.abs(track.scrollLeft) >= maxScroll - 8) {
+          track.scrollTo({ left: 0, behavior: "smooth" });
+        } else {
+          scrollCarousel(true);
+        }
+      }, 4800);
+    }
+  }
+
+  function initCommunityGallery() {
+    const section = document.getElementById("community-gallery");
+    const track = document.querySelector("[data-community-track]");
+    if (!section || !track) return;
+
+    fetch("assets/community/community.json", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((items) => {
+        if (!Array.isArray(items)) {
+          section.hidden = true;
+          track.innerHTML = "";
+          return;
+        }
+
+        const consented = items.filter(
+          (it) =>
+            it &&
+            it.consent === true &&
+            typeof it.image === "string" &&
+            it.image.trim() !== "" &&
+            typeof it.handle === "string" &&
+            it.handle.trim() !== ""
+        );
+
+        if (consented.length === 0) {
+          section.hidden = true;
+          track.innerHTML = "";
+          return;
+        }
+
+        track.innerHTML = "";
+        consented.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "community-card";
+
+          const photoBox = document.createElement("div");
+          photoBox.className = "community-photo-box";
+
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.width = 400;
+          img.height = 500;
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.alt = `عميل يرتدي هودي AMPORT ${item.handle}`;
+          photoBox.appendChild(img);
+
+          const meta = document.createElement("div");
+          meta.className = "community-card-meta";
+
+          const handle = document.createElement("span");
+          handle.className = "community-handle";
+          handle.textContent = item.handle.startsWith("@") ? item.handle : "@" + item.handle;
+          meta.appendChild(handle);
+
+          if (typeof item.postUrl === "string" && /^https?:\/\//i.test(item.postUrl.trim())) {
+            const link = document.createElement("a");
+            link.className = "community-post-link";
+            link.href = item.postUrl.trim();
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "IG ↗";
+            link.setAttribute("aria-label", `منشور إنستجرام ${handle.textContent}`);
+            meta.appendChild(link);
+          }
+
+          card.appendChild(photoBox);
+          card.appendChild(meta);
+          track.appendChild(card);
+        });
+
+        section.hidden = false;
+        setupCommunityControls(section, track);
+      })
+      .catch(() => {
+        // When opened directly via file://, browsers block fetch() due to CORS:
+        // keep pre-rendered consented cards visible if present.
+        if (window.location.protocol === "file:" && track.children.length > 0) {
+          section.hidden = false;
+          setupCommunityControls(section, track);
+        } else {
+          section.hidden = true;
+        }
+      });
+  }
+
+  // --------------------------------------------------------------------------
   // Boot
   // --------------------------------------------------------------------------
   window.addEventListener("amport:statechange", () => {
@@ -981,6 +1542,7 @@
     updateHeaderBadges();
     renderCartDrawer();
     renderHomeProducts();
+    renderAuthSlots();
   });
 
   initGlobalUI();
@@ -991,4 +1553,6 @@
   initWishlistPage();
   initCheckoutPage();
   initTrackPage();
+  renderAuthSlots();
+  initCommunityGallery();
 })();

@@ -8,7 +8,8 @@ window.AMPORT_STORE = (function () {
     COUPON: "amport_coupon_v1",
     ORDERS: "amport_orders_v1",
     NOTIFY: "amport_notify_v1",
-    NEWS: "amport_newsletter_v1"
+    NEWS: "amport_newsletter_v1",
+    USER: "amport_user_v1"
   };
 
   function readJSON(key, fallback) {
@@ -320,6 +321,56 @@ window.AMPORT_STORE = (function () {
     writeJSON(KEYS.NEWS, list);
   }
 
+  // Google Sign-In User Session
+  function parseJwt(token) {
+    try {
+      const base64Url = String(token || "").split(".")[1];
+      if (!base64Url) return null;
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(
+        window
+          .atob(base64)
+          .split("")
+          .map(function (c) {
+            return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+          })
+          .join("")
+      );
+      return JSON.parse(jsonPayload);
+    } catch {
+      return null;
+    }
+  }
+
+  function getUser() {
+    return readJSON(KEYS.USER, null);
+  }
+
+  function setUser(user) {
+    if (!user) {
+      localStorage.removeItem(KEYS.USER);
+    } else {
+      writeJSON(KEYS.USER, {
+        sub: user.sub || "",
+        name: user.name || "",
+        email: user.email || "",
+        picture: user.picture || "",
+        provider: user.provider || "google"
+      });
+    }
+    window.dispatchEvent(new CustomEvent("amport:statechange"));
+  }
+
+  function logoutUser() {
+    localStorage.removeItem(KEYS.USER);
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      try {
+        window.google.accounts.id.disableAutoSelect();
+      } catch {}
+    }
+    window.dispatchEvent(new CustomEvent("amport:statechange"));
+  }
+
   return {
     getLang,
     setLang,
@@ -346,6 +397,10 @@ window.AMPORT_STORE = (function () {
     getOrders,
     saveNotifyRequest,
     saveNewsletter,
+    parseJwt,
+    getUser,
+    setUser,
+    logoutUser,
     getProduct
   };
 })();
