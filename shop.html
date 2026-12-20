@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHOP — المتجر | AMPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="top-bar">
+    <span data-i18n="top_bar_1">EST. IN FAYOUM — WORN EVERYWHERE</span>
+    <span class="top-bar-sep">|</span>
+    <span data-i18n="top_bar_2">BATCH 001 متاح الآن — شحن لجميع الـ 27 محافظة</span>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-start">
+        <button type="button" class="menu-toggle" data-menu-toggle aria-expanded="false">MENU</button>
+        <nav class="nav-desktop">
+          <a href="shop.html" class="nav-link is-active" data-i18n="nav_shop">المتجر</a>
+          <a href="index.html#batch-001" class="nav-link" data-i18n="nav_drop">Batch 001</a>
+          <a href="story.html" class="nav-link" data-i18n="nav_story">القصّة</a>
+          <a href="family.html" class="nav-link" data-i18n="nav_family">العيلة</a>
+          <a href="track.html" class="nav-link" data-i18n="nav_track">تتبّع الطلب</a>
+        </nav>
+      </div>
+      <div class="header-center">
+        <a href="index.html" class="brand-center-link">
+          <span class="brand-wordmark-text">AMPORT</span>
+          <span class="brand-tagline-mini">WORN EVERYWHERE</span>
+        </a>
+      </div>
+      <div class="header-end">
+        <button type="button" class="icon-btn switch-pill" data-lang-toggle>EN</button>
+        <button type="button" class="icon-btn switch-pill" data-curr-toggle>EGP</button>
+        <a href="wishlist.html" class="icon-btn"><span>♡</span><span class="badge-count" data-wish-count>0</span></a>
+        <button type="button" class="icon-btn is-burgundy" data-open-cart>
+          <span data-i18n="nav_cart">السلة</span><span class="badge-count" data-cart-count>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" data-mobile-drawer>
+    <div>
+      <div class="mobile-drawer-top">
+        <span class="brand-wordmark-text" style="font-size:1.8rem;">AMPORT</span>
+        <button type="button" class="icon-btn" data-menu-close>✕</button>
+      </div>
+      <nav class="mobile-nav-list">
+        <a href="shop.html" class="mobile-nav-item"><span class="mobile-nav-en">SHOP</span><span class="mobile-nav-ar">المتجر</span></a>
+        <a href="product.html" class="mobile-nav-item"><span class="mobile-nav-en">BATCH 001</span><span class="mobile-nav-ar">تفاصيل الهودي</span></a>
+        <a href="wishlist.html" class="mobile-nav-item"><span class="mobile-nav-en">WISHLIST</span><span class="mobile-nav-ar">المفضلة</span></a>
+        <a href="cart.html" class="mobile-nav-item"><span class="mobile-nav-en">BAG</span><span class="mobile-nav-ar">سلة المشتريات</span></a>
+        <a href="track.html" class="mobile-nav-item"><span class="mobile-nav-en">TRACK</span><span class="mobile-nav-ar">تتبّع الطلب</span></a>
+      </nav>
+    </div>
+    <div>
+      <div class="mobile-controls-row">
+        <button type="button" class="btn btn-outline btn-sm" data-lang-toggle>EN</button>
+        <button type="button" class="btn btn-outline btn-sm" data-curr-toggle>EGP</button>
+      </div>
+      <a href="checkout.html" class="btn btn-burgundy" style="width:100%;" data-i18n="cart_checkout">إتمام الطلب</a>
+    </div>
+  </div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono-kicker">CATALOGUE // BATCH 001</span>
+        <h1>SHOP AMPORT</h1>
+        <p style="color:var(--grey);">ابحث وفلتر حسب اللون والمقاس — أسعار تجريبية قابلة للتعديل.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="shop-toolbar">
+          <input type="search" class="field-input" data-filter-search placeholder="ابحث باسم القطعة أو Batch 001..." />
+          <select class="field-select" data-filter-color>
+            <option value="all">كل الألوان / All Colours</option>
+            <option value="black">أسود / Black</option>
+            <option value="grey">رمادي / Grey</option>
+            <option value="burgundy">برجندي / Burgundy</option>
+          </select>
+          <select class="field-select" data-filter-size>
+            <option value="all">كل المقاسات / All Sizes</option>
+            <option value="S">S (Available)</option>
+            <option value="M">M (Available)</option>
+            <option value="L">L (Available)</option>
+            <option value="XL">XL (Available)</option>
+          </select>
+          <select class="field-select" data-filter-sort>
+            <option value="featured">الترتيب الافتراضي</option>
+            <option value="price-asc">السعر: الأقل للأعلى</option>
+            <option value="price-desc">السعر: الأعلى للأقل</option>
+          </select>
+        </div>
+
+        <div class="products-grid" data-shop-grid></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© AMPORT — EST. IN FAYOUM, EGYPT.</span>
+        <a href="returns.html">سياسة الاستبدال والاسترجاع (14 يوم)</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="drawer-backdrop" data-cart-backdrop>
+    <aside class="cart-drawer">
+      <div class="cart-drawer-head">
+        <strong class="en-cond" data-i18n="cart_title">سلة المشتريات</strong>
+        <button type="button" class="icon-btn" data-close-cart>✕</button>
+      </div>
+      <div class="cart-drawer-items" data-drawer-items></div>
+      <div class="cart-drawer-foot">
+        <div style="display:flex; justify-content:space-between;">
+          <span data-i18n="cart_subtotal">المجموع الفرعي</span>
+          <strong data-drawer-subtotal>0 EGP</strong>
+        </div>
+        <a href="checkout.html" class="btn btn-burgundy" data-i18n="cart_checkout">إتمام الطلب</a>
+        <a href="cart.html" class="btn btn-outline btn-sm" data-i18n="cart_view">فتح صفحة السلة</a>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/store-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

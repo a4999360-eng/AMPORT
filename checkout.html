@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHECKOUT — إتمام الطلب | AMPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-start">
+        <a href="cart.html" class="nav-link" style="display:inline-block;">← السلة</a>
+      </div>
+      <div class="header-center">
+        <a href="index.html" class="brand-center-link">
+          <span class="brand-wordmark-text">AMPORT</span>
+          <span class="brand-tagline-mini">WORN EVERYWHERE</span>
+        </a>
+      </div>
+      <div class="header-end">
+        <button type="button" class="icon-btn switch-pill" data-lang-toggle>EN</button>
+        <button type="button" class="icon-btn switch-pill" data-curr-toggle>EGP</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono-kicker">GUEST CHECKOUT -> WHATSAPP CONFIRMATION</span>
+        <h1>CHECKOUT</h1>
+        <p style="color:var(--grey);">اكتب بيانات التوصيل واختر وسيلة الدفع — وهيتبعت طلبك بالكامل على واتساب AMPORT (+201023163649).</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" data-checkout-container>
+        <form class="checkout-grid" data-checkout-form>
+          <div class="form-card">
+            <span class="mono-kicker">01 // CUSTOMER &amp; SHIPPING (ALL 27 GOVERNORATES)</span>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">الاسم بالكامل *</label>
+                <input type="text" name="name" class="field-input" required placeholder="مثال: أحمد محمد" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">رقم الموبايل (مصري) *</label>
+                <input type="tel" name="phone" class="field-input" required placeholder="010xxxxxxxx" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">البريد الإلكتروني (اختياري)</label>
+                <input type="email" name="email" class="field-input" placeholder="name@example.com" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">المحافظة (27 محافظة) *</label>
+                <select name="gov" class="field-select" required></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">المدينة / المركز *</label>
+                <input type="text" name="city" class="field-input" required placeholder="مثال: الفيوم / مدينة نصر" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">ملاحظات للمندوب (اختياري)</label>
+                <input type="text" name="notes" class="field-input" placeholder="علامة مميزة أو معاد مناسب" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">العنوان بالتفصيل *</label>
+              <textarea name="address" class="field-textarea" rows="2" required placeholder="اسم الشارع، رقم العمارة، الدور، الشقة"></textarea>
+            </div>
+
+            <div class="notice-box" data-co-eta>مدة التوصيل المتوقعة: 1–2 يوم عمل</div>
+
+            <span class="mono-kicker" style="margin-top:8px;">02 // PAYMENT METHOD (NO CARD DATA STORED)</span>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <label class="pay-option is-selected" data-pay-card>
+                <div class="pay-option-head">
+                  <span>الدفع عند الاستلام (Cash on Delivery)</span>
+                  <input type="radio" name="payment" value="cod" checked />
+                </div>
+              </label>
+
+              <label class="pay-option" data-pay-card>
+                <div class="pay-option-head">
+                  <span>InstaPay (تأكيد يدوي عبر واتساب)</span>
+                  <input type="radio" name="payment" value="instapay" />
+                </div>
+              </label>
+
+              <label class="pay-option" data-pay-card>
+                <div class="pay-option-head">
+                  <span>محفظة إلكترونية — Vodafone / Etisalat / Orange Cash (تأكيد يدوي)</span>
+                  <input type="radio" name="payment" value="wallet" />
+                </div>
+              </label>
+
+              <label class="pay-option" data-pay-card>
+                <div class="pay-option-head">
+                  <span>بطاقة بنكية — Paymob (قريبًا / Placeholder)</span>
+                  <input type="radio" name="payment" value="paymob" />
+                </div>
+              </label>
+            </div>
+
+            <div class="notice-box" data-pay-hint></div>
+
+            <label style="display:flex; align-items:center; gap:10px; font-size:0.86rem; cursor:pointer;">
+              <input type="checkbox" name="consent" required />
+              <span>أوافق على <a href="returns.html" style="text-decoration:underline;">سياسة الاستبدال والاسترجاع (14 يوم)</a> و<a href="privacy.html" style="text-decoration:underline;">الخصوصية</a> و<a href="terms.html" style="text-decoration:underline;">الشروط</a>.</span>
+            </label>
+          </div>
+
+          <aside class="form-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mono-kicker">ORDER SUMMARY</span>
+              <span class="product-price" data-co-curr-badge style="font-size:0.85rem;">EGP</span>
+            </div>
+
+            <div data-co-items style="display:flex; flex-direction:column; gap:10px;"></div>
+
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--grey);">المجموع الفرعي</span>
+              <strong data-co-sub>0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--grey);">الخصم</span>
+              <strong data-co-disc>0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--grey);">الشحن</span>
+              <strong data-co-ship>0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:12px; font-size:1.2rem;">
+              <strong>الإجمالي النهائي</strong>
+              <strong data-co-total>0</strong>
+            </div>
+
+            <button type="submit" class="btn btn-burgundy" style="width:100%;">
+              تأكيد وإرسال الطلب على واتساب (+201023163649)
+            </button>
+          </aside>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/store-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

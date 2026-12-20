@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STORY — EST. IN FAYOUM | AMPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-start">
+        <button type="button" class="menu-toggle" data-menu-toggle>MENU</button>
+        <nav class="nav-desktop">
+          <a href="shop.html" class="nav-link" data-i18n="nav_shop">المتجر</a>
+          <a href="index.html#batch-001" class="nav-link" data-i18n="nav_drop">Batch 001</a>
+          <a href="story.html" class="nav-link is-active" data-i18n="nav_story">القصّة</a>
+          <a href="family.html" class="nav-link" data-i18n="nav_family">العيلة</a>
+        </nav>
+      </div>
+      <div class="header-center">
+        <a href="index.html" class="brand-center-link">
+          <span class="brand-wordmark-text">AMPORT</span>
+          <span class="brand-tagline-mini">WORN EVERYWHERE</span>
+        </a>
+      </div>
+      <div class="header-end">
+        <button type="button" class="icon-btn switch-pill" data-lang-toggle>EN</button>
+        <button type="button" class="icon-btn switch-pill" data-curr-toggle>EGP</button>
+        <a href="wishlist.html" class="icon-btn"><span>♡</span><span class="badge-count" data-wish-count>0</span></a>
+        <button type="button" class="icon-btn is-burgundy" data-open-cart><span data-i18n="nav_cart">السلة</span><span class="badge-count" data-cart-count>0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono-kicker">OUR STORY // EST. IN FAYOUM</span>
+        <h1>EST. IN FAYOUM</h1>
+        <p style="color:var(--grey);">من الفيوم لكل شارع في مصر — WORN EVERYWHERE.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="story-grid">
+          <div class="story-panel">
+            <h2 class="section-title">WORN EVERYWHERE</h2>
+            <p style="margin:0;">AMPORT بدأ في الفيوم بفكرة واضحة: تصميم ستريت وير مصري تقيل بالتفاصيل المعمولة صح، بعيد عن القوالب المكررة.</p>
+            <p style="margin:0; color:var(--grey);">Batch 001 هو أول خطوة في الأرشيف: هودي هاف زيب أوفرسايزد بياقة داخلية مبطنة، بايبنج أبيض، أطراف رباط معدنية، وتطريز خلفي واضح.</p>
+            <a href="shop.html" class="btn btn-burgundy">استكشف Batch 001</a>
+          </div>
+          <div class="story-panel" style="padding:0;">
+            <img src="assets/look-back.jpg" alt="AMPORT WORN EVERYWHERE Lookbook" style="width:100%; height:100%; object-fit:cover;" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" data-cart-backdrop>
+    <aside class="cart-drawer">
+      <div class="cart-drawer-head"><strong class="en-cond" data-i18n="cart_title">سلة المشتريات</strong><button type="button" class="icon-btn" data-close-cart>✕</button></div>
+      <div class="cart-drawer-items" data-drawer-items></div>
+      <div class="cart-drawer-foot">
+        <div style="display:flex; justify-content:space-between;"><span data-i18n="cart_subtotal">المجموع الفرعي</span><strong data-drawer-subtotal>0</strong></div>
+        <a href="checkout.html" class="btn btn-burgundy" data-i18n="cart_checkout">إتمام الطلب</a>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/config.js"></script><script src="js/store-data.js"></script><script src="js/i18n.js"></script><script src="js/store.js"></script><script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMPORT — WORN EVERYWHERE | EST. IN FAYOUM</title>
+  <meta name="description" content="AMPORT — متجر ستريت وير مصري من الفيوم. Batch 001: هودي هاف زيب أوفرسايزد بالأسود والرمادي. WORN EVERYWHERE." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="top-bar">
+    <span data-i18n="top_bar_1">EST. IN FAYOUM — WORN EVERYWHERE</span>
+    <span class="top-bar-sep">|</span>
+    <span data-i18n="top_bar_2">BATCH 001 متاح الآن — شحن لجميع الـ 27 محافظة</span>
+  </div>
+
+  <!-- HEADER: Centered Clear AMPORT Wordmark -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-start">
+        <button type="button" class="menu-toggle" data-menu-toggle aria-expanded="false">MENU</button>
+        <nav class="nav-desktop" aria-label="Main Navigation">
+          <a href="shop.html" class="nav-link" data-i18n="nav_shop">المتجر</a>
+          <a href="index.html#batch-001" class="nav-link is-active" data-i18n="nav_drop">Batch 001</a>
+          <a href="story.html" class="nav-link" data-i18n="nav_story">القصّة</a>
+          <a href="family.html" class="nav-link" data-i18n="nav_family">العيلة</a>
+          <a href="track.html" class="nav-link" data-i18n="nav_track">تتبّع الطلب</a>
+        </nav>
+      </div>
+
+      <div class="header-center">
+        <a href="index.html" class="brand-center-link" aria-label="AMPORT Home">
+          <span class="brand-wordmark-text">AMPORT</span>
+          <span class="brand-tagline-mini">WORN EVERYWHERE</span>
+        </a>
+      </div>
+
+      <div class="header-end">
+        <button type="button" class="icon-btn switch-pill" data-lang-toggle title="تبديل اللغة">EN</button>
+        <button type="button" class="icon-btn switch-pill" data-curr-toggle title="تبديل العملة">EGP</button>
+        <a href="wishlist.html" class="icon-btn" aria-label="Wishlist">
+          <span>♡</span>
+          <span class="badge-count" data-wish-count>0</span>
+        </a>
+        <button type="button" class="icon-btn is-burgundy" data-open-cart aria-label="Shopping Bag">
+          <span data-i18n="nav_cart">السلة</span>
+          <span class="badge-count" data-cart-count>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Nav Drawer -->
+  <div class="mobile-drawer" data-mobile-drawer>
+    <div>
+      <div class="mobile-drawer-top">
+        <span class="brand-wordmark-text" style="font-size:1.8rem;">AMPORT</span>
+        <button type="button" class="icon-btn" data-menu-close>✕</button>
+      </div>
+      <nav class="mobile-nav-list">
+        <a href="shop.html" class="mobile-nav-item"><span class="mobile-nav-en">SHOP</span><span class="mobile-nav-ar">المتجر</span></a>
+        <a href="product.html" class="mobile-nav-item"><span class="mobile-nav-en">BATCH 001</span><span class="mobile-nav-ar">تفاصيل الهودي</span></a>
+        <a href="wishlist.html" class="mobile-nav-item"><span class="mobile-nav-en">WISHLIST</span><span class="mobile-nav-ar">المفضلة</span></a>
+        <a href="cart.html" class="mobile-nav-item"><span class="mobile-nav-en">BAG</span><span class="mobile-nav-ar">سلة المشتريات</span></a>
+        <a href="track.html" class="mobile-nav-item"><span class="mobile-nav-en">TRACK</span><span class="mobile-nav-ar">تتبّع الطلب</span></a>
+        <a href="story.html" class="mobile-nav-item"><span class="mobile-nav-en">STORY</span><span class="mobile-nav-ar">القصّة — الفيوم</span></a>
+        <a href="family.html" class="mobile-nav-item"><span class="mobile-nav-en">FAMILY</span><span class="mobile-nav-ar">عيلة AMPORT</span></a>
+      </nav>
+    </div>
+    <div>
+      <div class="mobile-controls-row">
+        <button type="button" class="btn btn-outline btn-sm" data-lang-toggle>EN</button>
+        <button type="button" class="btn btn-outline btn-sm" data-curr-toggle>EGP</button>
+      </div>
+      <a href="checkout.html" class="btn btn-burgundy" style="width:100%;" data-i18n="cart_checkout">إتمام الطلب</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. FULL-SCREEN EDITORIAL HERO (AI Models Wearing AMPORT Hoodies) -->
+    <section class="hero-editorial">
+      <img class="hero-bg-media" src="assets/hero-desktop.jpg" alt="موديلز يرتدون هودي AMPORT Batch 001 بالأسود والرمادي" />
+      <div class="hero-scrim"></div>
+      <div class="container hero-content">
+        <div class="hero-inner-grid">
+          <div>
+            <span class="hero-kicker-badge" data-i18n="hero_badge">BATCH 001 // EST. IN FAYOUM</span>
+            <h1 class="hero-headline">WORN EVERYWHERE</h1>
+            <p class="hero-subline" data-i18n="hero_sub">
+              ستريت وير مصري طالع من الفيوم بخامة تقيلة، ياقة مبطنة، وبايبنج أبيض واضح. اتصمم عشان يتلبس في كل مكان.
+            </p>
+            <div class="hero-cta-row">
+              <a href="product.html" class="btn btn-burgundy" data-i18n="hero_cta_buy">اطلب دلوقتي</a>
+              <a href="shop.html" class="btn btn-primary" data-i18n="hero_cta_shop">تصفّح المتجر</a>
+              <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="btn_wa_order">اطلب عبر واتساب</a>
+            </div>
+          </div>
+
+          <div class="hero-meta-card">
+            <div class="hero-meta-card-row">
+              <span style="color:var(--grey);" data-i18n="hero_m1_k">الإصدار الحالي</span>
+              <strong data-i18n="hero_m1_v">BATCH 001 (أسود / رمادي / برجندي)</strong>
+            </div>
+            <div class="hero-meta-card-row">
+              <span style="color:var(--grey);" data-i18n="hero_m2_k">الشحن</span>
+              <strong data-i18n="hero_m2_v">27 محافظة في مصر</strong>
+            </div>
+            <div class="hero-meta-card-row">
+              <span style="color:var(--grey);" data-i18n="hero_m3_k">طلب مباشر</span>
+              <strong data-i18n="hero_m3_v">السلة أو واتساب الفوري</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FEATURED / BATCH 001 DROP -->
+    <section id="batch-001" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker" data-i18n="sec_featured_k">01 // DROP &amp; FEATURED</span>
+          <div class="section-head-row">
+            <h2 class="section-title" data-i18n="sec_featured_t">BATCH 001 — FEATURED</h2>
+            <p class="section-desc" data-i18n="sec_featured_d">
+              أول إصدار من AMPORT. أسعار تجريبية قابلة للتعديل (1000 ج.م) ومخزون مستقل لكل مقاس.
+            </p>
+          </div>
+        </div>
+
+        <div class="products-grid" data-home-products></div>
+      </div>
+    </section>
+
+    <!-- 3. LOOKBOOK (AI Back Editorial Shot) -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lookbook-grid">
+          <div class="lookbook-media">
+            <img src="assets/look-back.jpg" alt="AMPORT WORN EVERYWHERE — إطلالة خلفية للهودي الأسود" />
+          </div>
+          <div class="lookbook-copy">
+            <div>
+              <span class="mono-kicker" data-i18n="sec_look_k">02 // LOOKBOOK</span>
+              <h2 class="section-title" style="margin-top:12px;" data-i18n="sec_look_t">WORN EVERYWHERE</h2>
+              <p class="section-desc" style="margin-top:14px;" data-i18n="sec_look_d">
+                هودي أوفرسايزد بتطريز خلفي بارز وبايبنج أبيض يحدد القصة من الأمام والخلف.
+              </p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a href="product.html?id=amp-b01-black" class="btn btn-burgundy" data-i18n="sec_look_cta">استكشف التفاصيل</a>
+              <a href="shop.html" class="btn btn-outline" data-i18n="hero_cta_shop">تصفّح المتجر</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STORY (EST. IN FAYOUM) -->
+    <section class="section">
+      <div class="container">
+        <div class="story-grid">
+          <div class="story-panel">
+            <div>
+              <span class="mono-kicker" data-i18n="sec_story_k">03 // ORIGIN</span>
+              <h2 class="section-title" style="margin-top:12px;" data-i18n="sec_story_t">EST. IN FAYOUM</h2>
+            </div>
+            <p style="margin:0; font-size:1.02rem; color:var(--pure-white);" data-i18n="sec_story_p1">
+              AMPORT بدأ من الفيوم بفكرة واضحة: لبس ستريت وير تقيل بتقفيل محترم ينافس في أي مدينة، بدون تصنّع.
+            </p>
+            <p style="margin:0; color:var(--grey);" data-i18n="sec_story_p2">
+              كل قطعة بتطلع برقم باتش، ومع البداية في Batch 001 ركزنا على كل تفصيلة من السوستة لحد تطريز الضهر.
+            </p>
+            <div>
+              <a href="story.html" class="btn btn-outline" data-i18n="sec_story_cta">اقرأ القصة كاملة</a>
+            </div>
+          </div>
+          <div class="story-panel" style="background:var(--black); align-items:center; justify-content:center;">
+            <img src="assets/logo-wordmark.jpg" alt="AMPORT — WORN EVERYWHERE" style="max-width:420px; width:100%;" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. THE AMPORT FAMILY (Instagram, WhatsApp Direct, WhatsApp Channel) -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker" data-i18n="sec_family_k">04 // THE AMPORT FAMILY</span>
+          <div class="section-head-row">
+            <h2 class="section-title" data-i18n="sec_family_t">JOIN THE FAMILY</h2>
+            <p class="section-desc" data-i18n="sec_family_d">
+              تابعنا على إنستجرام، ادخل قناة الواتساب الرسمية، أو ابعتلنا رسالة مباشرة في أي وقت.
+            </p>
+          </div>
+        </div>
+
+        <div class="family-grid">
+          <article class="family-card">
+            <div>
+              <span class="mono-kicker">INSTAGRAM</span>
+              <p class="family-handle">@amport.eg</p>
+              <p style="color:var(--grey); font-size:0.9rem;">كواليس التصنيع، صور اللوك بوك، وأخبار الدروبات الجديدة.</p>
+            </div>
+            <a href="https://instagram.com/amport.eg" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Instagram</a>
+          </article>
+
+          <article class="family-card">
+            <div>
+              <span class="mono-kicker">WHATSAPP DIRECT</span>
+              <p class="family-handle">+20 102 316 3649</p>
+              <p style="color:var(--grey); font-size:0.9rem;">استفسارات المقاسات، الطلب المباشر، وتأكيد طلبات السلة.</p>
+            </div>
+            <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-burgundy btn-sm">WhatsApp Direct</a>
+          </article>
+
+          <article class="family-card">
+            <div>
+              <span class="mono-kicker">WHATSAPP CHANNEL</span>
+              <p class="family-handle">AMPORT UPDATES</p>
+              <p style="color:var(--grey); font-size:0.9rem;">انضم لقناة الواتساب الرسمية لتنبيهات الإطلاق والباتشات الجديدة.</p>
+            </div>
+            <a href="https://whatsapp.com/channel/0029VbDuYWi4Y9lslM4AOP13" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Join Channel</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. NEWSLETTER WITH CONSENT -->
+    <section class="section">
+      <div class="container">
+        <div class="newsletter-box">
+          <div>
+            <span class="mono-kicker" style="color:var(--pure-white);" data-i18n="newsletter_k">05 // NEWSLETTER</span>
+            <h2 class="section-title" style="margin-top:8px;" data-i18n="newsletter_t">DROP ALERTS &amp; EARLY ACCESS</h2>
+            <p style="margin:8px 0 0; color:#EAEAEA; font-size:0.94rem;" data-i18n="newsletter_d">
+              سجّل إيميلك عشان يوصلك موعد الدروب الجاي وكود الدخول المبكر لعيلة AMPORT.
+            </p>
+          </div>
+          <form data-newsletter-form style="display:flex; flex-direction:column; gap:12px;">
+            <input type="email" class="field-input" required placeholder="name@example.com" />
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:#F2F2F2; cursor:pointer;">
+              <input type="checkbox" required />
+              <span data-i18n="newsletter_consent">أوافق على استلام إشعارات الدروب حسب سياسة الخصوصية.</span>
+            </label>
+            <button type="submit" class="btn btn-primary" data-i18n="newsletter_btn">اشترك الآن</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <span class="brand-wordmark-text" style="font-size:2rem;">AMPORT</span>
+          <p style="color:var(--grey); font-size:0.9rem; max-width:34ch;" data-i18n="footer_desc">
+            براند ستريت وير مصري من الفيوم. الأسود والأبيض والبرجندي — مصمم للشارع.
+          </p>
+          <span class="mono-kicker">EST. IN FAYOUM // WORN EVERYWHERE</span>
+        </div>
+        <div>
+          <h3 class="footer-col-title" data-i18n="footer_nav">التنقل</h3>
+          <ul class="footer-links">
+            <li><a href="shop.html" data-i18n="nav_shop">المتجر</a></li>
+            <li><a href="product.html" data-i18n="nav_drop">Batch 001</a></li>
+            <li><a href="wishlist.html" data-i18n="nav_wish">المفضلة</a></li>
+            <li><a href="cart.html" data-i18n="nav_cart">السلة</a></li>
+            <li><a href="track.html" data-i18n="nav_track">تتبّع الطلب</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col-title" data-i18n="footer_policies">السياسات والمعلومات</h3>
+          <ul class="footer-links">
+            <li><a href="story.html" data-i18n="nav_story">القصّة</a></li>
+            <li><a href="faq.html" data-i18n="faq_link">الأسئلة الشائعة</a></li>
+            <li><a href="shipping.html" data-i18n="shipping_link">الشحن والتوصيل</a></li>
+            <li><a href="returns.html" data-i18n="returns_link">الاستبدال والاسترجاع (14 يوم)</a></li>
+            <li><a href="privacy.html" data-i18n="privacy_link">سياسة الخصوصية</a></li>
+            <li><a href="terms.html" data-i18n="terms_link">الشروط والأحكام</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col-title" data-i18n="footer_contact">تواصل مباشر</h3>
+          <ul class="footer-links">
+            <li><a href="contact.html" data-i18n="contact_link">تواصل معنا</a></li>
+            <li><a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer">WhatsApp: +20 102 316 3649</a></li>
+            <li><a href="https://whatsapp.com/channel/0029VbDuYWi4Y9lslM4AOP13" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a></li>
+            <li><a href="https://instagram.com/amport.eg" target="_blank" rel="noopener noreferrer">Instagram: @amport.eg</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© AMPORT — EST. IN FAYOUM, EGYPT.</span>
+        <span class="en-cond" style="font-size:0.75rem;">WORN EVERYWHERE</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-backdrop" data-cart-backdrop>
+    <aside class="cart-drawer" aria-label="Shopping Bag">
+      <div class="cart-drawer-head">
+        <strong class="en-cond" style="font-size:1.1rem; color:var(--pure-white);" data-i18n="cart_title">سلة المشتريات</strong>
+        <button type="button" class="icon-btn" data-close-cart>✕</button>
+      </div>
+      <div class="cart-drawer-items" data-drawer-items></div>
+      <div class="cart-drawer-foot">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--grey);" data-i18n="cart_subtotal">المجموع الفرعي</span>
+          <strong style="font-size:1.15rem;" data-drawer-subtotal>0 EGP</strong>
+        </div>
+        <a href="checkout.html" class="btn btn-burgundy" data-i18n="cart_checkout">إتمام الطلب</a>
+        <a href="cart.html" class="btn btn-outline btn-sm" data-i18n="cart_view">فتح صفحة السلة</a>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/store-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

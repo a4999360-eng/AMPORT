@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CART — سلة المشتريات | AMPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-start">
+        <button type="button" class="menu-toggle" data-menu-toggle>MENU</button>
+        <nav class="nav-desktop">
+          <a href="shop.html" class="nav-link" data-i18n="nav_shop">المتجر</a>
+          <a href="index.html#batch-001" class="nav-link" data-i18n="nav_drop">Batch 001</a>
+          <a href="story.html" class="nav-link" data-i18n="nav_story">القصّة</a>
+        </nav>
+      </div>
+      <div class="header-center">
+        <a href="index.html" class="brand-center-link">
+          <span class="brand-wordmark-text">AMPORT</span>
+          <span class="brand-tagline-mini">WORN EVERYWHERE</span>
+        </a>
+      </div>
+      <div class="header-end">
+        <button type="button" class="icon-btn switch-pill" data-lang-toggle>EN</button>
+        <button type="button" class="icon-btn switch-pill" data-curr-toggle>EGP</button>
+        <a href="wishlist.html" class="icon-btn"><span>♡</span><span class="badge-count" data-wish-count>0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" data-mobile-drawer>
+    <div>
+      <div class="mobile-drawer-top">
+        <span class="brand-wordmark-text" style="font-size:1.8rem;">AMPORT</span>
+        <button type="button" class="icon-btn" data-menu-close>✕</button>
+      </div>
+      <nav class="mobile-nav-list">
+        <a href="shop.html" class="mobile-nav-item"><span class="mobile-nav-en">SHOP</span><span class="mobile-nav-ar">المتجر</span></a>
+        <a href="wishlist.html" class="mobile-nav-item"><span class="mobile-nav-en">WISHLIST</span><span class="mobile-nav-ar">المفضلة</span></a>
+        <a href="checkout.html" class="mobile-nav-item"><span class="mobile-nav-en">CHECKOUT</span><span class="mobile-nav-ar">إتمام الطلب</span></a>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono-kicker">SHOPPING BAG</span>
+        <h1>YOUR CART</h1>
+      </div>
+    </section>
+
+    <section class="section" data-cart-page>
+      <div class="container">
+        <div class="checkout-grid">
+          <div style="display:flex; flex-direction:column; gap:12px;" data-cart-page-items></div>
+
+          <div class="form-card">
+            <span class="mono-kicker">SUMMARY &amp; COUPONS</span>
+            <form data-coupon-form style="display:flex; gap:8px;">
+              <input type="text" class="field-input" placeholder="كود الخصم (تجريبي: AMPORT10)" />
+              <button type="submit" class="btn btn-outline btn-sm">تطبيق</button>
+            </form>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--grey);">المجموع الفرعي</span>
+              <strong data-cp-subtotal>0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--grey);">الخصم</span>
+              <strong data-cp-discount>0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:12px; font-size:1.15rem;">
+              <strong>الإجمالي</strong>
+              <strong data-cp-total>0</strong>
+            </div>
+            <a href="checkout.html" class="btn btn-burgundy" data-i18n="cart_checkout">إتمام الطلب</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/store-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
