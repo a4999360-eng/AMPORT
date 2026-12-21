@@ -11,12 +11,15 @@ import {
   getFirestore,
   collection,
   getDocs,
+  getDoc,
   doc,
   setDoc,
   updateDoc,
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+
+const OWNER_UID = "Pk6WrtcPMVZXt9Tu0lbt3G0UdZE2";
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -25,6 +28,9 @@ const provider = new GoogleAuthProvider();
 
 const SIZES = ["S", "M", "L", "XL"];
 const loginCard = document.getElementById("admin-login-card");
+const deniedCard = document.getElementById("admin-denied-card");
+const deniedUidEl = document.getElementById("admin-denied-uid");
+const deniedSignOutBtn = document.getElementById("admin-denied-signout-btn");
 const workspace = document.getElementById("admin-workspace");
 const signInBtn = document.getElementById("admin-signin-btn");
 const signOutBtn = document.getElementById("admin-signout-btn");
@@ -64,13 +70,17 @@ function friendlyFirestoreError(err) {
   return `خطأ: ${(err && err.message) || code || "تعذّر الاتصال بـ Firestore"}`;
 }
 
-function updateRulesSnippet(uid) {
+function isOwnerSignedIn() {
+  return Boolean(auth.currentUser && auth.currentUser.uid === OWNER_UID);
+}
+
+function updateRulesSnippet() {
   const rulesText = `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /products/{productId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == "${uid}";
+      allow write: if request.auth != null && request.auth.uid == "${OWNER_UID}";
     }
   }
 }`;
@@ -204,6 +214,7 @@ function renderProductsList() {
     saveStockBtn.className = "btn btn-burgundy btn-sm";
     saveStockBtn.textContent = "حفظ المخزون";
     saveStockBtn.addEventListener("click", async () => {
+      if (!isOwnerSignedIn()) return;
       clearAlert();
       const nextVariations = { ...(p.variations || {}) };
       SIZES.forEach((sz) => {
@@ -230,6 +241,7 @@ function renderProductsList() {
     toggleHideBtn.className = "btn btn-outline btn-sm";
     toggleHideBtn.textContent = p.hidden ? "إظهار في المتجر" : "إخفاء من المتجر";
     toggleHideBtn.addEventListener("click", async () => {
+      if (!isOwnerSignedIn()) return;
       clearAlert();
       try {
         await updateDoc(doc(db, "products", p.id), {
@@ -255,6 +267,7 @@ function renderProductsList() {
     delBtn.style.borderColor = "#7a1c1c";
     delBtn.textContent = "حذف";
     delBtn.addEventListener("click", async () => {
+      if (!isOwnerSignedIn()) return;
       if (!window.confirm(`هل أنت متأكد من حذف المنتج "${p.id}" نهائيًا من Firestore؟`)) return;
       clearAlert();
       try {
@@ -278,6 +291,7 @@ function renderProductsList() {
 }
 
 async function loadProducts() {
+  if (!isOwnerSignedIn()) return;
   try {
     const snap = await getDocs(collection(db, "products"));
     const rows = [];
@@ -292,11 +306,27 @@ async function loadProducts() {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!isOwnerSignedIn()) return;
   clearAlert();
 
-  const rawId = form.elements.id.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+  const rawId = (editingId || form.elements.id.value).trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
   if (!rawId) {
     showAlert("أدخل معرّف المنتج باللغة الإنجليزية بدون مسافات.", true);
+    return;
+  }
+
+  const targetRef = doc(db, "products", rawId);
+
+  try {
+    if (!editingId) {
+      const existingSnap = await getDoc(targetRef);
+      if (existingSnap.exists() || currentProducts.some((p) => p.id === rawId)) {
+        showAlert(`معرّف المنتج "${rawId}" موجود بالفعل. اختر معرّفًا جديدًا أو استخدم "تعديل كامل" على المنتج الموجود.`, true);
+        return;
+      }
+    }
+  } catch (err) {
+    showAlert(friendlyFirestoreError(err), true);
     return;
   }
 
@@ -348,8 +378,13 @@ form.addEventListener("submit", async (e) => {
   };
 
   try {
-    await setDoc(doc(db, "products", rawId), payload, { merge: true });
-    showAlert(editingId ? `تم تعديل المنتج ${rawId} بنجاح.` : `تمت إضافة المنتج ${rawId} بنجاح.`);
+    if (editingId) {
+      await setDoc(targetRef, payload, { merge: true });
+      showAlert(`تم تعديل المنتج ${rawId} بنجاح.`);
+    } else {
+      await setDoc(targetRef, payload);
+      showAlert(`تمت إضافة المنتج ${rawId} بنجاح.`);
+    }
     resetForm();
     await loadProducts();
   } catch (err) {
@@ -361,20 +396,26 @@ resetFormBtn.addEventListener("click", resetForm);
 reloadBtn.addEventListener("click", loadProducts);
 
 seedBtn.addEventListener("click", async () => {
+  if (!isOwnerSignedIn()) return;
   clearAlert();
   const defaults = (window.AMPORT_DATA && window.AMPORT_DATA.products) || [];
   if (defaults.length === 0) return;
 
   try {
+    let added = 0;
+    let skipped = 0;
     for (let i = 0; i < defaults.length; i++) {
       const p = defaults[i];
-      await setDoc(
-        doc(db, "products", p.id),
-        { ...p, hidden: false, sortOrder: i + 1, updatedAt: new Date().toISOString() },
-        { merge: true }
-      );
+      const ref = doc(db, "products", p.id);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        skipped++;
+        continue;
+      }
+      await setDoc(ref, { ...p, hidden: false, sortOrder: i + 1, updatedAt: new Date().toISOString() });
+      added++;
     }
-    showAlert("تم رفع منتجات Batch 001 الافتراضية (الأسود والرمادي والبرجندي) إلى Firestore بنجاح.");
+    showAlert(`تم رفع ${added} منتج جديد إلى Firestore${skipped ? ` (تم تخطي ${skipped} موجود مسبقًا لعدم استبداله)` : ""}.`);
     await loadProducts();
   } catch (err) {
     showAlert(friendlyFirestoreError(err), true);
@@ -394,6 +435,12 @@ signInBtn.addEventListener("click", async () => {
 signOutBtn.addEventListener("click", async () => {
   await signOut(auth);
 });
+
+if (deniedSignOutBtn) {
+  deniedSignOutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+}
 
 copyUidBtn.addEventListener("click", async () => {
   const uid = uidEl.textContent.trim();
@@ -418,17 +465,29 @@ copyRulesBtn.addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
-  if (user) {
+  if (user && user.uid === OWNER_UID) {
     loginCard.hidden = true;
+    if (deniedCard) deniedCard.hidden = true;
     workspace.hidden = false;
     signOutBtn.hidden = false;
     uidEl.textContent = user.uid;
     signedNameEl.textContent = `مسجّل الدخول باسم: ${user.displayName || "Owner"}`;
-    updateRulesSnippet(user.uid);
+    updateRulesSnippet();
     resetForm();
     await loadProducts();
+  } else if (user) {
+    loginCard.hidden = true;
+    workspace.hidden = true;
+    if (deniedCard) deniedCard.hidden = false;
+    if (deniedUidEl) deniedUidEl.textContent = `UID: ${user.uid}`;
+    signOutBtn.hidden = false;
+    uidEl.textContent = "";
+    currentProducts = [];
+    listEl.innerHTML = "";
+    clearAlert();
   } else {
     loginCard.hidden = false;
+    if (deniedCard) deniedCard.hidden = true;
     workspace.hidden = true;
     signOutBtn.hidden = true;
     uidEl.textContent = "";

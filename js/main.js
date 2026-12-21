@@ -312,20 +312,50 @@
     const sizeEl = document.querySelector("[data-filter-size]");
     const sortEl = document.querySelector("[data-filter-sort]");
 
+    function populateColorFilter(visibleProducts) {
+      if (!colorEl) return;
+      const prevVal = colorEl.value || "all";
+      const seen = new Map();
+
+      visibleProducts.forEach((p) => {
+        const key = String(p.colorKey || "").trim().toLowerCase();
+        if (!key || seen.has(key)) return;
+        const label = isAr() ? (p.colorAr || key) : (p.colorEn || key);
+        seen.set(key, label);
+      });
+
+      colorEl.innerHTML = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "all";
+      allOpt.textContent = isAr() ? "كل الألوان / All Colours" : "All Colours";
+      colorEl.appendChild(allOpt);
+
+      seen.forEach((label, key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = label;
+        colorEl.appendChild(opt);
+      });
+
+      colorEl.value = seen.has(prevVal) ? prevVal : "all";
+    }
+
     function renderShop() {
+      const visibleProducts = (D.products || []).filter((p) => p.hidden !== true);
+      populateColorFilter(visibleProducts);
+
       const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
       const color = colorEl ? colorEl.value : "all";
       const size = sizeEl ? sizeEl.value : "all";
       const sort = sortEl ? sortEl.value : "featured";
 
-      let list = (D.products || []).filter((p) => {
-        if (p.hidden === true) return false;
+      let list = visibleProducts.filter((p) => {
         const matchQ =
           !q ||
           p.nameAr.toLowerCase().includes(q) ||
           p.nameEn.toLowerCase().includes(q) ||
           p.batch.toLowerCase().includes(q);
-        const matchColor = color === "all" || p.colorKey === color;
+        const matchColor = color === "all" || String(p.colorKey || "").toLowerCase() === color;
         const matchSize = size === "all" || (p.variations[size] && p.variations[size].stock > 0);
         return matchQ && matchColor && matchSize;
       });

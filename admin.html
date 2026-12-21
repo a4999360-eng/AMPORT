@@ -54,6 +54,19 @@
           <p id="admin-auth-status" style="margin:0; font-size:0.84rem; color:var(--grey);"></p>
         </div>
 
+        <!-- Access Denied Gate (for any non-owner Google account) -->
+        <div id="admin-denied-card" class="form-card" style="max-width:520px; margin-inline:auto; text-align:center; border-color:#ff6b6b;" hidden>
+          <span class="mono-kicker" style="justify-content:center;">ACCESS DENIED // OWNER ONLY</span>
+          <h2 style="margin:6px 0 0;">غير مصرح بالدخول</h2>
+          <p style="color:var(--grey); margin:0;">
+            هذا الحساب غير مخوّل لإدارة منتجات AMPORT. هذه اللوحة متاحة لحساب المالك فقط.
+          </p>
+          <code id="admin-denied-uid" class="admin-uid-code" style="margin-inline:auto;"></code>
+          <button type="button" id="admin-denied-signout-btn" class="btn btn-burgundy">
+            تسجيل الخروج
+          </button>
+        </div>
+
         <!-- Signed-in Workspace -->
         <div id="admin-workspace" hidden>
           <!-- UID Display & Copy Box -->
@@ -230,7 +243,7 @@
     </section>
   </main>
 
-  <script src="js/store-data.js?v=20261221"></script>
-  <script type="module" src="js/admin.js?v=20261221"></script>
+  <script src="js/store-data.js?v=20261221b"></script>
+  <script type="module" src="js/admin.js?v=20261221b"></script>
 </body>
 </html>
