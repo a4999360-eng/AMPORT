@@ -289,7 +289,14 @@
   function renderHomeProducts() {
     const grid = document.querySelector("[data-home-products]");
     if (!grid) return;
-    grid.innerHTML = D.products.map(buildProductCardHTML).join("");
+    const visible = (D.products || []).filter((p) => p.hidden !== true);
+    if (visible.length === 0) {
+      grid.innerHTML = `<div class="doc-card" style="grid-column:1/-1; text-align:center;">${
+        isAr() ? "لا توجد منتجات متاحة حاليًا." : "No products available right now."
+      }</div>`;
+      return;
+    }
+    grid.innerHTML = visible.map(buildProductCardHTML).join("");
     bindProductGridEvents(grid);
   }
 
@@ -311,7 +318,8 @@
       const size = sizeEl ? sizeEl.value : "all";
       const sort = sortEl ? sortEl.value : "featured";
 
-      let list = D.products.filter((p) => {
+      let list = (D.products || []).filter((p) => {
+        if (p.hidden === true) return false;
         const matchQ =
           !q ||
           p.nameAr.toLowerCase().includes(q) ||
@@ -341,6 +349,7 @@
       if (el) el.addEventListener("change", renderShop);
     });
 
+    window.addEventListener("amport:statechange", renderShop);
     renderShop();
   }
 
@@ -386,9 +395,41 @@
     const stickyAddBtn = document.querySelector("[data-sticky-add]");
 
     function renderPDP() {
-      const p = S.getProduct(activeId);
-      if (!p) return;
+      let p = S.getProduct(activeId);
+      if (!p) {
+        const firstVisible = (D.products || []).find((x) => x.hidden !== true);
+        if (!firstVisible) return;
+        p = firstVisible;
+        activeId = p.id;
+      }
       const ar = isAr();
+
+      // Dynamically sync colour/product switcher if products list changed in Firestore
+      const swatchRow = root.querySelector(".swatch-row");
+      if (swatchRow) {
+        const visibleProducts = (D.products || []).filter((x) => x.hidden !== true);
+        if (visibleProducts.length > 0) {
+          swatchRow.innerHTML = "";
+          visibleProducts.forEach((vp) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "swatch-btn" + (vp.id === activeId ? " is-active" : "");
+            btn.setAttribute("data-pdp-product-id", vp.id);
+            const dot = document.createElement("span");
+            dot.className = "swatch-dot is-" + vp.colorKey;
+            const lbl = document.createElement("span");
+            lbl.textContent = ar ? (vp.colorAr || vp.colorKey) : (vp.colorEn || vp.colorKey);
+            btn.appendChild(dot);
+            btn.appendChild(lbl);
+            btn.addEventListener("click", () => {
+              activeId = vp.id;
+              qty = 1;
+              renderPDP();
+            });
+            swatchRow.appendChild(btn);
+          });
+        }
+      }
 
       if (titleEl) titleEl.textContent = ar ? p.nameAr : p.nameEn;
       const formattedPrice = S.formatPrice(p.priceEGP, p.priceUSD);
@@ -579,6 +620,15 @@
       });
     }
 
+    window.addEventListener("amport:products-loaded", () => {
+      if (paramId && S.getProduct(paramId)) {
+        activeId = paramId;
+      } else if (paramColor) {
+        const match = (D.products || []).find((x) => x.colorKey === paramColor && x.hidden !== true);
+        if (match) activeId = match.id;
+      }
+      renderPDP();
+    });
     window.addEventListener("amport:statechange", renderPDP);
     renderPDP();
   }

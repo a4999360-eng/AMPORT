@@ -2233,3 +2233,145 @@ button {
   font-size: 0.84rem;
   color: var(--grey);
 }
+
+/* ==========================================================================
+   OWNER PRODUCT MANAGER (Unlisted)
+   ========================================================================== */
+.admin-uid-box {
+  background: var(--charcoal);
+  border: 1px solid var(--burgundy-bright);
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.admin-uid-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  background: var(--black);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  color: var(--pure-white);
+  direction: ltr;
+  word-break: break-all;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1020px) {
+  .admin-grid {
+    grid-template-columns: 1.05fr 1.25fr;
+  }
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-item-card {
+  background: var(--charcoal);
+  border: 1px solid var(--line);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-item-card.is-hidden-product {
+  border-style: dashed;
+  opacity: 0.78;
+}
+
+.admin-item-top {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.admin-item-thumb {
+  background: var(--plate);
+  aspect-ratio: 4 / 3;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.admin-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .admin-stock-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.admin-size-cell {
+  background: var(--black);
+  border: 1px solid var(--line);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-size-cell label {
+  font-family: var(--font-cond);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--grey);
+  display: flex;
+  justify-content: space-between;
+}
+
+.admin-size-cell input {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--pure-white);
+  font-size: 0.88rem;
+  direction: ltr;
+}
+
+.admin-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-rules-pre {
+  background: var(--black);
+  border: 1px solid var(--line);
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #D9D9DF;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  margin: 0;
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>OWNER PRODUCT MANAGER | AMPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20261221" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-start">
+        <a href="index.html" class="nav-link">← المتجر الرئيسي</a>
+      </div>
+      <div class="header-center">
+        <a href="index.html" class="brand-center-link" aria-label="AMPORT Home">
+          <span class="brand-wordmark-text">AMPORT</span>
+          <span class="brand-tagline-mini">OWNER MANAGER</span>
+        </a>
+      </div>
+      <div class="header-end">
+        <button type="button" class="btn btn-outline btn-sm" id="admin-signout-btn" hidden>تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono-kicker">PRIVATE // FIRESTORE PRODUCT MANAGER</span>
+        <h1>OWNER ADMIN</h1>
+        <p style="color:var(--grey);">
+          إدارة المنتجات والمخزون حسب اللون والمقاس عبر Firestore — الطلبات تظل عبر واتساب فقط، والصور من مجلد <code style="direction:ltr;">/assets</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Sign-in Gate -->
+        <div id="admin-login-card" class="form-card" style="max-width:520px; margin-inline:auto; text-align:center;">
+          <span class="mono-kicker" style="justify-content:center;">FIREBASE GOOGLE AUTH</span>
+          <h2 style="margin:6px 0 0;">تسجيل دخول المالك</h2>
+          <p style="color:var(--grey); margin:0;">
+            سجّل الدخول بحساب Google المالك لعرض الـ UID الخاص بك وإدارة مجموعة <code style="direction:ltr;">products</code> في Firestore.
+          </p>
+          <button type="button" id="admin-signin-btn" class="btn btn-burgundy">
+            تسجيل الدخول بحساب Google
+          </button>
+          <p id="admin-auth-status" style="margin:0; font-size:0.84rem; color:var(--grey);"></p>
+        </div>
+
+        <!-- Signed-in Workspace -->
+        <div id="admin-workspace" hidden>
+          <!-- UID Display & Copy Box -->
+          <div class="admin-uid-box">
+            <div>
+              <span class="mono-kicker">YOUR FIREBASE USER ID (UID)</span>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px;">
+                <code id="admin-uid-value" class="admin-uid-code">...</code>
+                <button type="button" id="admin-copy-uid-btn" class="btn btn-primary btn-sm">نسخ UID</button>
+              </div>
+              <p id="admin-signed-name" style="margin:8px 0 0; font-size:0.84rem; color:var(--grey);"></p>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button type="button" id="admin-seed-btn" class="btn btn-outline btn-sm">
+                رفع منتجات البداية (Batch 001) إلى Firestore
+              </button>
+              <button type="button" id="admin-reload-btn" class="btn btn-outline btn-sm">
+                تحديث القائمة
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-alert-box" class="notice-box" style="margin-bottom:20px;" hidden></div>
+
+          <div class="admin-grid">
+            <!-- Add / Edit Product Form -->
+            <form id="admin-product-form" class="form-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <span class="mono-kicker" id="admin-form-mode">ADD NEW PRODUCT</span>
+                <button type="button" id="admin-reset-form-btn" class="btn btn-outline btn-sm" hidden>إلغاء التعديل</button>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">معرّف المنتج (Document ID) *</label>
+                  <input type="text" name="id" class="field-input" required placeholder="amp-b01-black" style="direction:ltr;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">رقم الباتش (Batch) *</label>
+                  <input type="text" name="batch" class="field-input" required value="BATCH 001" style="direction:ltr;" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">اسم المنتج (عربي) *</label>
+                  <input type="text" name="nameAr" class="field-input" required placeholder="هودي AMPORT هاف زيب — أسود" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Product Name (English) *</label>
+                  <input type="text" name="nameEn" class="field-input" required placeholder="AMPORT Half-Zip Hoodie — Black" style="direction:ltr;" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">مفتاح اللون (Colour Key) *</label>
+                  <input type="text" name="colorKey" class="field-input" required placeholder="black / grey / burgundy" style="direction:ltr;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ترتيب العرض (Sort Order)</label>
+                  <input type="number" name="sortOrder" class="field-input" value="1" min="1" style="direction:ltr;" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">اسم اللون (عربي) *</label>
+                  <input type="text" name="colorAr" class="field-input" required placeholder="أسود × بايبنج أبيض" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Colour Label (English) *</label>
+                  <input type="text" name="colorEn" class="field-input" required placeholder="Black / White Piping" style="direction:ltr;" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">السعر بالجنيه (EGP) *</label>
+                  <input type="number" name="priceEGP" class="field-input" required min="1" value="1000" style="direction:ltr;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Price (USD) *</label>
+                  <input type="number" name="priceUSD" class="field-input" required min="1" value="25" style="direction:ltr;" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">صورة الأمام (من /assets) *</label>
+                  <input type="text" name="frontImage" list="assets-image-list" class="field-input" required value="assets/hoodie-black-front.jpg" style="direction:ltr;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">صورة الخلف (من /assets) *</label>
+                  <input type="text" name="backImage" list="assets-image-list" class="field-input" required value="assets/hoodie-black-back.jpg" style="direction:ltr;" />
+                </div>
+              </div>
+
+              <datalist id="assets-image-list">
+                <option value="assets/hoodie-black-front.jpg"></option>
+                <option value="assets/hoodie-black-back.jpg"></option>
+                <option value="assets/hoodie-grey-front.jpg"></option>
+                <option value="assets/hoodie-grey-back.jpg"></option>
+                <option value="assets/hoodie-burgundy-front.jpg"></option>
+                <option value="assets/hoodie-burgundy-back.jpg"></option>
+                <option value="assets/look-back.jpg"></option>
+              </datalist>
+
+              <div class="form-group">
+                <label class="form-label">الوصف المختصر (عربي)</label>
+                <textarea name="shortAr" class="field-textarea" rows="2"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Short Description (English)</label>
+                <textarea name="shortEn" class="field-textarea" rows="2" style="direction:ltr;"></textarea>
+              </div>
+
+              <span class="mono-kicker">STOCK &amp; SKU PER SIZE (S — XL)</span>
+              <div class="admin-stock-grid">
+                <div class="admin-size-cell">
+                  <label><span>S</span><span>Stock</span></label>
+                  <input type="number" name="stock_S" min="0" value="5" required />
+                  <input type="text" name="sku_S" placeholder="SKU-S" required />
+                </div>
+                <div class="admin-size-cell">
+                  <label><span>M</span><span>Stock</span></label>
+                  <input type="number" name="stock_M" min="0" value="8" required />
+                  <input type="text" name="sku_M" placeholder="SKU-M" required />
+                </div>
+                <div class="admin-size-cell">
+                  <label><span>L</span><span>Stock</span></label>
+                  <input type="number" name="stock_L" min="0" value="5" required />
+                  <input type="text" name="sku_L" placeholder="SKU-L" required />
+                </div>
+                <div class="admin-size-cell">
+                  <label><span>XL</span><span>Stock</span></label>
+                  <input type="number" name="stock_XL" min="0" value="5" required />
+                  <input type="text" name="sku_XL" placeholder="SKU-XL" required />
+                </div>
+              </div>
+
+              <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem; cursor:pointer;">
+                <input type="checkbox" name="hidden" />
+                <span>إخفاء المنتج من المتجر العام (Hidden)</span>
+              </label>
+
+              <button type="submit" class="btn btn-burgundy" id="admin-save-btn">
+                حفظ المنتج في Firestore
+              </button>
+            </form>
+
+            <!-- Products List + Firestore Rules Helper -->
+            <div style="display:flex; flex-direction:column; gap:20px;">
+              <div class="admin-list" id="admin-products-list">
+                <div class="doc-card" style="text-align:center;">جاري تحميل المنتجات من Firestore...</div>
+              </div>
+
+              <div class="doc-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+                  <h2 style="margin:0;">قواعد الأمان في Firestore (Owner-Only Rules)</h2>
+                  <button type="button" id="admin-copy-rules-btn" class="btn btn-outline btn-sm">نسخ القواعد</button>
+                </div>
+                <p style="margin-top:0;">
+                  الصق القواعد دي في <strong>Firebase Console → Firestore Database → Rules</strong> واضغط Publish عشان تمنع أي شخص غير الـ UID بتاعك من التعديل على المنتجات:
+                </p>
+                <pre id="admin-rules-code" class="admin-rules-pre"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/store-data.js?v=20261221"></script>
+  <script type="module" src="js/admin.js?v=20261221"></script>
+</body>
+</html>
