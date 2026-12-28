@@ -1,7 +1,7 @@
 {
-  "name": "AMPORT — WORN EVERYWHERE",
+  "name": "AMPORT",
   "short_name": "AMPORT",
-  "description": "AMPORT — متجر ستريت وير مصري من الفيوم | WORN EVERYWHERE",
+  "description": "AMPORT",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amport-pwa-v1';
+const CACHE_NAME = 'amport-pwa-v2';
 const PRECACHE_URLS = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

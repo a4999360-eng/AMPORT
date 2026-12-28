@@ -2084,9 +2084,107 @@
   initCheckoutPage();
   initTrackPage();
   renderAuthSlots();
+  // --------------------------------------------------------------------------
+  // Minimal Monochrome Dotted Scroll Rail
+  // --------------------------------------------------------------------------
+  function initScrollRail() {
+    const DOT_COUNT = 12;
+    const rail = document.createElement("nav");
+    rail.className = "amp-scroll-rail";
+    rail.setAttribute("aria-label", "Page scroll indicator");
+
+    const dots = [];
+    for (let i = 0; i < DOT_COUNT; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "amp-scroll-dot";
+      btn.setAttribute("aria-label", `Scroll ${Math.round((i / (DOT_COUNT - 1)) * 100)}%`);
+      btn.addEventListener("click", () => {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const targetY = Math.round((i / (DOT_COUNT - 1)) * maxScroll);
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      });
+      rail.appendChild(btn);
+      dots.push(btn);
+    }
+    document.body.appendChild(rail);
+
+    function parseRgbDark(bg) {
+      if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") return null;
+      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      if (!m) return null;
+      const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+      if (alpha < 0.35) return null;
+      const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
+      return lum < 0.45;
+    }
+
+    function isPointOnDark(x, y) {
+      const stack = document.elementsFromPoint(x, y);
+      for (let i = 0; i < stack.length; i++) {
+        const el = stack[i];
+        if (el === rail || rail.contains(el)) continue;
+        if (el.closest(".site-footer, .hero-editorial, .enter-curtain, .dark-section, .nav-drawer, .cart-drawer")) {
+          return true;
+        }
+        const dark = parseRgbDark(window.getComputedStyle(el).backgroundColor);
+        if (dark !== null) return dark;
+      }
+      return false;
+    }
+
+    let rafPending = false;
+    function updateRail() {
+      rafPending = false;
+      const curtain = document.getElementById("enter-curtain");
+      const curtainBlocking = curtain && !curtain.classList.contains("is-entered");
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+      if (curtainBlocking || maxScroll < 80) {
+        rail.classList.remove("is-visible");
+        return;
+      }
+
+      rail.classList.add("is-visible");
+      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      const activeIdx = Math.round(progress * (DOT_COUNT - 1));
+      const probeX = Math.max(8, window.innerWidth - 16);
+
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("is-active", idx === activeIdx);
+        const rect = dot.getBoundingClientRect();
+        const cy = rect.top + rect.height / 2;
+        if (cy >= 0 && cy <= window.innerHeight) {
+          dot.classList.toggle("is-on-dark", isPointOnDark(probeX, cy));
+        }
+      });
+    }
+
+    function scheduleUpdate() {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateRail);
+      }
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    const curtain = document.getElementById("enter-curtain");
+    if (curtain && "MutationObserver" in window) {
+      new MutationObserver(scheduleUpdate).observe(curtain, {
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+    }
+
+    updateRail();
+  }
+
   initCommunityGallery();
   initSizeCalculators();
   initWinterSnow();
+  initScrollRail();
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

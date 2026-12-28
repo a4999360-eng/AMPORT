@@ -44,6 +44,15 @@ html {
   color: var(--ink);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 body {
@@ -2839,4 +2848,92 @@ main > .section:nth-of-type(n+2),
   text-align: left;
   overflow-x: auto;
   margin: 0;
+}
+
+/* ==========================================================================
+   MINIMAL MONOCHROME DOTTED SCROLL RAIL (Replaces Browser Scrollbar)
+   ========================================================================== */
+.amp-scroll-rail {
+  position: fixed;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.amp-scroll-rail.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.amp-scroll-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+  transition: transform 0.22s var(--ease), height 0.22s var(--ease), background-color 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
+}
+
+.amp-scroll-dot:hover {
+  transform: scale(1.45);
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.amp-scroll-dot.is-active {
+  width: 6px;
+  height: 16px;
+  background: #000000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.amp-scroll-dot.is-on-dark {
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.amp-scroll-dot.is-on-dark:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.amp-scroll-dot.is-on-dark.is-active {
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 639px) {
+  .amp-scroll-rail {
+    right: 4px;
+    gap: 6px;
+    padding: 4px 2px;
+    pointer-events: none !important;
+  }
+
+  .amp-scroll-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .amp-scroll-dot.is-active {
+    width: 4px;
+    height: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amp-scroll-rail,
+  .amp-scroll-dot {
+    transition: none;
+  }
 }
