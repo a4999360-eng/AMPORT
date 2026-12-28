@@ -54,12 +54,21 @@ let editingId = null;
 function showAlert(msg, isError = false) {
   alertBox.hidden = false;
   alertBox.textContent = msg;
-  alertBox.style.borderColor = isError ? "#ff6b6b" : "var(--burgundy-bright)";
+  alertBox.style.borderColor = isError ? "#C92A2A" : "var(--black)";
 }
 
 function clearAlert() {
   alertBox.hidden = true;
   alertBox.textContent = "";
+}
+
+function escapeHtml(val) {
+  return String(val == null ? "" : val)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function friendlyFirestoreError(err) {
@@ -175,7 +184,7 @@ function renderProductsList() {
 
     const meta = document.createElement("div");
     meta.style.fontSize = "0.82rem";
-    meta.style.color = "var(--grey)";
+    meta.style.color = "var(--muted)";
     meta.style.marginTop = "4px";
     meta.textContent = `ID: ${p.id} · ${p.priceEGP} EGP / $${p.priceUSD} USD · إجمالي المخزون: ${totalStock} · ${p.hidden ? "مخفي (Hidden)" : "ظاهر بالمتجر"}`;
 
@@ -194,7 +203,12 @@ function renderProductsList() {
       const cell = document.createElement("div");
       cell.className = "admin-size-cell";
       const lbl = document.createElement("label");
-      lbl.innerHTML = `<span>${sz}</span><span>${(p.variations && p.variations[sz] && p.variations[sz].sku) || ""}</span>`;
+      const szSpan = document.createElement("span");
+      szSpan.textContent = sz;
+      const skuSpan = document.createElement("span");
+      skuSpan.textContent = (p.variations && p.variations[sz] && p.variations[sz].sku) || "";
+      lbl.appendChild(szSpan);
+      lbl.appendChild(skuSpan);
       const inp = document.createElement("input");
       inp.type = "number";
       inp.min = "0";
@@ -211,7 +225,7 @@ function renderProductsList() {
 
     const saveStockBtn = document.createElement("button");
     saveStockBtn.type = "button";
-    saveStockBtn.className = "btn btn-burgundy btn-sm";
+    saveStockBtn.className = "btn btn-primary btn-sm";
     saveStockBtn.textContent = "حفظ المخزون";
     saveStockBtn.addEventListener("click", async () => {
       if (!isOwnerSignedIn()) return;
@@ -300,7 +314,11 @@ async function loadProducts() {
     currentProducts = rows;
     renderProductsList();
   } catch (err) {
-    listEl.innerHTML = `<div class="doc-card">${friendlyFirestoreError(err)}</div>`;
+    const errCard = document.createElement("div");
+    errCard.className = "doc-card";
+    errCard.textContent = friendlyFirestoreError(err);
+    listEl.innerHTML = "";
+    listEl.appendChild(errCard);
   }
 }
 

@@ -24,6 +24,20 @@
     return S.getLang() === "ar";
   }
 
+  function escapeHtml(val) {
+    return String(val == null ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeAssetSrc(src) {
+    const s = String(src || "").trim();
+    return /^(assets\/|https:\/\/)/i.test(s) ? s : "assets/hoodie-black-front.jpg";
+  }
+
   // --------------------------------------------------------------------------
   // 1. Global Header Controls (Language, Currency, Mobile Drawer, Cart Drawer)
   // --------------------------------------------------------------------------
@@ -46,7 +60,7 @@
 
     const totals = S.calculateTotals();
     if (totals.detailed.length === 0) {
-      listEl.innerHTML = `<p style="color:var(--grey); text-align:center; padding:32px 0;">${
+      listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:32px 0;">${
         isAr() ? "سلة المشتريات فاضية حاليًا." : "Your shopping bag is empty."
       }</p>`;
     } else {
@@ -55,25 +69,25 @@
           (it) => `
           <div class="cart-item-row">
             <div class="cart-item-thumb">
-              <img src="${it.product.images.front}" alt="${it.product.nameEn}" />
+              <img src="${escapeHtml(safeAssetSrc(it.product.images.front))}" alt="${escapeHtml(it.product.nameEn)}" loading="lazy" decoding="async" />
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
-                <strong style="font-size:0.86rem; color:var(--pure-white);">${
+                <strong style="font-size:0.86rem; color:var(--black);">${escapeHtml(
                   isAr() ? it.product.nameAr : it.product.nameEn
-                }</strong>
-                <button type="button" data-remove-cart="${it.productId}|${it.size}" style="color:var(--grey); font-size:0.8rem;">✕</button>
+                )}</strong>
+                <button type="button" data-remove-cart="${escapeHtml(it.productId)}|${escapeHtml(it.size)}" style="color:var(--muted); font-size:0.8rem;">✕</button>
               </div>
-              <div style="font-size:0.78rem; color:var(--grey);">
-                ${isAr() ? "المقاس" : "Size"}: <strong style="color:var(--pure-white);">${it.size}</strong> · SKU: ${it.sku}
+              <div style="font-size:0.78rem; color:var(--muted);">
+                ${isAr() ? "المقاس" : "Size"}: <strong style="color:var(--black);">${escapeHtml(it.size)}</strong> · SKU: ${escapeHtml(it.sku)}
               </div>
               <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
                 <div class="qty-stepper" style="height:32px;">
-                  <button type="button" data-qty-delta="${it.productId}|${it.size}|-1" style="width:28px; height:30px;">−</button>
-                  <span style="min-width:26px; font-size:0.82rem;">${it.qty}</span>
-                  <button type="button" data-qty-delta="${it.productId}|${it.size}|1" style="width:28px; height:30px;">+</button>
+                  <button type="button" data-qty-delta="${escapeHtml(it.productId)}|${escapeHtml(it.size)}|-1" style="width:28px; height:30px;">−</button>
+                  <span style="min-width:26px; font-size:0.82rem;">${Number(it.qty)}</span>
+                  <button type="button" data-qty-delta="${escapeHtml(it.productId)}|${escapeHtml(it.size)}|1" style="width:28px; height:30px;">+</button>
                 </div>
-                <strong style="font-size:0.88rem; color:var(--pure-white);">${S.formatUnitFromCurr(it.line)}</strong>
+                <strong style="font-size:0.88rem; color:var(--black);">${escapeHtml(S.formatUnitFromCurr(it.line))}</strong>
               </div>
             </div>
           </div>`
@@ -184,8 +198,10 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. Render Product Cards (Used on Home & Shop)
+  // 2. Render Product Cards (Minimalist White/Grey 4-Col Video Style)
   // --------------------------------------------------------------------------
+  let homeActiveFilter = "all";
+
   function buildProductCardHTML(p) {
     const ar = isAr();
     const totalStock = Object.values(p.variations).reduce((a, v) => a + v.stock, 0);
@@ -193,37 +209,46 @@
     const price = S.formatPrice(p.priceEGP, p.priceUSD);
 
     return `
-      <article class="product-card" data-product-card="${p.id}">
-        <div class="product-plate" style="border:none; border-bottom:1px solid var(--line);">
-          <div class="plate-stage">
-            <span class="proto-badge">${ar ? "تصميم مبدئي" : "PROTOTYPE"}</span>
-            <span class="stock-badge">${totalStock > 0 ? p.batch : ar ? "نفد" : "SOLD OUT"}</span>
-            <img data-card-img="${p.id}" src="${p.images.front}" alt="${ar ? p.nameAr : p.nameEn}" />
+      <article class="product-card" data-product-card="${escapeHtml(p.id)}">
+        <div class="studio-card-media">
+          <span class="card-tag-tl">${totalStock > 0 ? (ar ? "تصميم مبدئي" : "PROTOTYPE") : ar ? "نفد" : "SOLD OUT"}</span>
+          <div class="card-corner-actions">
+            <button type="button" class="card-mini-btn ${wished ? "is-wished" : ""}" data-wish-btn="${escapeHtml(p.id)}" aria-label="Wishlist" title="${ar ? "المفضلة" : "Wishlist"}">${wished ? "♥" : "♡"}</button>
+            <button type="button" class="card-mini-btn" data-quick-add="${escapeHtml(p.id)}" aria-label="Quick Add" title="${ar ? "أضف للسلة" : "Quick Add"}">+</button>
           </div>
-          <div class="plate-bar">
-            <span class="plate-title">${p.batch} // ${p.colorKey.toUpperCase()}</span>
-            <button type="button" data-flip-img="${p.id}" data-view="front" style="font-size:0.78rem; font-weight:700; border:1px solid var(--black); padding:3px 9px;">
-              ${ar ? "عرض الضهر" : "BACK VIEW"}
-            </button>
-          </div>
+          <a href="product.html?id=${encodeURIComponent(p.id)}" style="display:flex; width:100%; height:100%; align-items:center; justify-content:center;">
+            <img data-card-img="${escapeHtml(p.id)}" src="${escapeHtml(safeAssetSrc(p.images.front))}" alt="${escapeHtml(ar ? p.nameAr : p.nameEn)}" loading="lazy" decoding="async" />
+          </a>
+          <button type="button" class="card-flip-pill" data-flip-img="${escapeHtml(p.id)}" data-view="front">
+            ${ar ? "الضهر ↺" : "BACK ↺"}
+          </button>
         </div>
         <div class="product-card-body">
-          <div class="product-card-head">
-            <h3 class="product-card-title">${ar ? p.nameAr : p.nameEn}</h3>
-            <span class="product-price">${price}</span>
+          <a href="product.html?id=${encodeURIComponent(p.id)}" class="product-card-title">${escapeHtml(ar ? p.nameAr : p.nameEn)}</a>
+          <div class="product-card-bottom">
+            <span class="product-price">${escapeHtml(price)}</span>
+            <span class="product-card-sub">${escapeHtml(ar ? p.colorAr : p.colorEn)}</span>
           </div>
-          <div class="product-card-meta">
-            <span>${ar ? p.colorAr : p.colorEn}</span>
-            <span>S · M · L · XL</span>
-          </div>
-          <div class="card-quick-row">
-            <a href="product.html?id=${encodeURIComponent(p.id)}" class="btn btn-primary">${ar ? "اختر المقاس واطلب" : "SELECT SIZE"}</a>
-            <button type="button" class="btn btn-burgundy" data-quick-add="${p.id}" style="flex:0.85;">
-              ${ar ? "أضف للسلة" : "+ BAG"}
-            </button>
-            <button type="button" class="wish-toggle-btn ${wished ? "is-wished" : ""}" data-wish-btn="${p.id}" aria-label="Wishlist">
-              ${wished ? "♥" : "♡"}
-            </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function buildLookbookTileHTML() {
+    const ar = isAr();
+    return `
+      <article class="product-card">
+        <a href="product.html?id=amp-b01-black" class="studio-card-media is-cover">
+          <span class="card-tag-tl">LOOKBOOK</span>
+          <img src="assets/look-back.jpg" alt="AMPORT WORN EVERYWHERE Lookbook" loading="lazy" />
+        </a>
+        <div class="product-card-body">
+          <a href="product.html?id=amp-b01-black" class="product-card-title">${
+            ar ? "إطلالة WORN EVERYWHERE — Batch 001" : "WORN EVERYWHERE — BATCH 001 LOOK"
+          }</a>
+          <div class="product-card-bottom">
+            <span class="product-price">${ar ? "استكشف" : "EXPLORE"}</span>
+            <span class="product-card-sub">EST. IN FAYOUM</span>
           </div>
         </div>
       </article>
@@ -232,7 +257,9 @@
 
   function bindProductGridEvents(container) {
     container.querySelectorAll("[data-flip-img]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const pid = btn.getAttribute("data-flip-img");
         const p = S.getProduct(pid);
         const img = container.querySelector(`[data-card-img="${pid}"]`);
@@ -243,33 +270,29 @@
         btn.setAttribute("data-view", next);
         btn.textContent =
           next === "front"
-            ? isAr()
-              ? "عرض الضهر"
-              : "BACK VIEW"
-            : isAr()
-            ? "عرض الأمام"
-            : "FRONT VIEW";
+            ? isAr() ? "الضهر ↺" : "BACK ↺"
+            : isAr() ? "الأمام ↺" : "FRONT ↺";
       });
     });
 
     container.querySelectorAll("[data-wish-btn]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const pid = btn.getAttribute("data-wish-btn");
         const added = S.toggleWishlist(pid);
         showToast(
           added
-            ? isAr()
-              ? "تمت الإضافة للمفضلة ♥"
-              : "Added to Wishlist ♥"
-            : isAr()
-            ? "تمت الإزالة من المفضلة"
-            : "Removed from Wishlist"
+            ? isAr() ? "تمت الإضافة للمفضلة ♥" : "Added to Wishlist ♥"
+            : isAr() ? "تمت الإزالة من المفضلة" : "Removed from Wishlist"
         );
       });
     });
 
     container.querySelectorAll("[data-quick-add]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const pid = btn.getAttribute("data-quick-add");
         const res = S.addToCart(pid, "M", 1);
         if (res.ok) {
@@ -289,15 +312,37 @@
   function renderHomeProducts() {
     const grid = document.querySelector("[data-home-products]");
     if (!grid) return;
-    const visible = (D.products || []).filter((p) => p.hidden !== true);
-    if (visible.length === 0) {
+    const allVisible = (D.products || []).filter((p) => p.hidden !== true);
+    const filtered =
+      homeActiveFilter === "all"
+        ? allVisible
+        : allVisible.filter((p) => String(p.colorKey || "").toLowerCase() === homeActiveFilter);
+
+    if (filtered.length === 0) {
       grid.innerHTML = `<div class="doc-card" style="grid-column:1/-1; text-align:center;">${
         isAr() ? "لا توجد منتجات متاحة حاليًا." : "No products available right now."
       }</div>`;
       return;
     }
-    grid.innerHTML = visible.map(buildProductCardHTML).join("");
+
+    let html = filtered.map(buildProductCardHTML).join("");
+    if (homeActiveFilter === "all" && filtered.length === 3) {
+      html += buildLookbookTileHTML();
+    }
+    grid.innerHTML = html;
     bindProductGridEvents(grid);
+  }
+
+  function initHomeFilters() {
+    const pills = document.querySelectorAll("[data-home-filter]");
+    if (pills.length === 0) return;
+    pills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        homeActiveFilter = btn.getAttribute("data-home-filter") || "all";
+        pills.forEach((x) => x.classList.toggle("is-active", x === btn));
+        renderHomeProducts();
+      });
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -470,6 +515,8 @@
       if (careEl) careEl.textContent = ar ? p.careAr : p.careEn;
 
       const lookImg = p.colorKey === "black" ? "assets/look-back.jpg" : p.images.back;
+      const stageEl = root.querySelector("[data-pdp-stage]");
+      if (stageEl) stageEl.classList.toggle("is-look", activeView === "look" && p.colorKey === "black");
       if (mainImg) {
         mainImg.src = activeView === "look" ? lookImg : p.images[activeView];
       }
@@ -509,13 +556,13 @@
       if (stockEl) {
         if (variation.stock <= 0) {
           stockEl.textContent = ar ? "الحالة: نفدت الكمية لهذا المقاس" : "Status: Out of Stock";
-          stockEl.style.color = "#FF6B6B";
+          stockEl.style.color = "#C92A2A";
         } else if (variation.stock <= 3) {
           stockEl.textContent = ar ? `تنبيه: متبقي ${variation.stock} قطع فقط` : `Low Stock: ${variation.stock} left`;
-          stockEl.style.color = "#F3C668";
+          stockEl.style.color = "#9C6B00";
         } else {
           stockEl.textContent = ar ? `متاح (${variation.stock} قطعة — مخزون تجريبي)` : `In Stock (${variation.stock} sample units)`;
-          stockEl.style.color = "#8CE99A";
+          stockEl.style.color = "#1B7A3D";
         }
       }
 
@@ -650,6 +697,15 @@
       });
     }
 
+    window.addEventListener("amport:select-size", (ev) => {
+      const sz = ev && ev.detail && ev.detail.size;
+      if (sz && ["S", "M", "L", "XL"].includes(sz)) {
+        activeSize = sz;
+        qty = 1;
+        renderPDP();
+      }
+    });
+
     window.addEventListener("amport:products-loaded", () => {
       if (paramId && S.getProduct(paramId)) {
         activeId = paramId;
@@ -689,22 +745,22 @@
           .map(
             (it) => `
           <div class="cart-item-row" style="grid-template-columns:100px 1fr;">
-            <div class="cart-item-thumb"><img src="${it.product.images.front}" alt="${it.product.nameEn}" /></div>
+            <div class="cart-item-thumb"><img src="${escapeHtml(safeAssetSrc(it.product.images.front))}" alt="${escapeHtml(it.product.nameEn)}" loading="lazy" decoding="async" /></div>
             <div style="display:flex; flex-direction:column; gap:8px;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
                 <div>
-                  <strong style="color:var(--pure-white);">${ar ? it.product.nameAr : it.product.nameEn}</strong>
-                  <div style="font-size:0.82rem; color:var(--grey);">${ar ? it.product.colorAr : it.product.colorEn} · ${ar ? "المقاس" : "Size"}: ${it.size} · ${it.sku}</div>
+                  <strong style="color:var(--black);">${escapeHtml(ar ? it.product.nameAr : it.product.nameEn)}</strong>
+                  <div style="font-size:0.82rem; color:var(--muted);">${escapeHtml(ar ? it.product.colorAr : it.product.colorEn)} · ${ar ? "المقاس" : "Size"}: ${escapeHtml(it.size)} · ${escapeHtml(it.sku)}</div>
                 </div>
-                <button type="button" data-cp-rm="${it.productId}|${it.size}" style="color:var(--grey);">✕</button>
+                <button type="button" data-cp-rm="${escapeHtml(it.productId)}|${escapeHtml(it.size)}" style="color:var(--muted);">✕</button>
               </div>
               <div style="display:flex; align-items:center; justify-content:space-between;">
                 <div class="qty-stepper">
-                  <button type="button" data-cp-qty="${it.productId}|${it.size}|-1">−</button>
-                  <span>${it.qty}</span>
-                  <button type="button" data-cp-qty="${it.productId}|${it.size}|1">+</button>
+                  <button type="button" data-cp-qty="${escapeHtml(it.productId)}|${escapeHtml(it.size)}|-1">−</button>
+                  <span>${Number(it.qty)}</span>
+                  <button type="button" data-cp-qty="${escapeHtml(it.productId)}|${escapeHtml(it.size)}|1">+</button>
                 </div>
-                <strong style="font-size:1rem; color:var(--pure-white);">${S.formatUnitFromCurr(it.line)}</strong>
+                <strong style="font-size:1rem; color:var(--black);">${escapeHtml(S.formatUnitFromCurr(it.line))}</strong>
               </div>
             </div>
           </div>`
@@ -806,15 +862,15 @@
       if (currBadge) currBadge.textContent = totals.curr;
 
       if (totals.detailed.length === 0) {
-        listEl.innerHTML = `<p style="color:var(--grey);">${
+        listEl.innerHTML = `<p style="color:var(--muted);">${
           isAr() ? "السلة فاضية — أضف منتج أولاً من المتجر." : "Your bag is empty — add an item from the shop first."
         }</p>`;
       } else {
         listEl.innerHTML = totals.detailed
           .map(
             (it) => `<div style="display:flex; justify-content:space-between; gap:10px; font-size:0.88rem; padding-bottom:8px; border-bottom:1px solid var(--line);">
-              <span>${isAr() ? it.product.nameAr : it.product.nameEn} (${it.size}) × ${it.qty}</span>
-              <strong>${S.formatUnitFromCurr(it.line)}</strong>
+              <span>${escapeHtml(ar ? it.product.nameAr : it.product.nameEn)} (${escapeHtml(it.size)}) × ${Number(it.qty)}</span>
+              <strong>${escapeHtml(S.formatUnitFromCurr(it.line))}</strong>
             </div>`
           )
           .join("");
@@ -950,35 +1006,35 @@
       const container = document.querySelector("[data-checkout-container]");
       if (container) {
         container.innerHTML = `
-          <div class="form-card" style="max-width:720px; margin-inline:auto; border-color:var(--burgundy-bright);">
-            <span class="mono-kicker">ORDER CREATED // ${order.id}</span>
-            <h2 class="en-display" style="font-size:2.6rem; margin:6px 0;">ORDER READY FOR WHATSAPP</h2>
-            <p style="color:var(--white); margin:0;">
-              ${ar ? `تم تسجيل طلبك برقم <strong>${order.id}</strong> بنجاح! اضغط على الزر بالأسفل لإرسال تفاصيل الطلب كاملة على واتساب AMPORT (${CFG.BUSINESS_PHONE}) لتأكيده فورًا.` : `Order <strong>${order.id}</strong> saved! Click below to send all order details directly to AMPORT WhatsApp (${CFG.BUSINESS_PHONE}).`}
+          <div class="form-card" style="max-width:720px; margin-inline:auto; border-color:var(--black);">
+            <span class="mono-kicker">ORDER CREATED // ${escapeHtml(order.id)}</span>
+            <h2 class="en-display" style="font-size:2.6rem; margin:6px 0; color:var(--black);">ORDER READY FOR WHATSAPP</h2>
+            <p style="color:var(--black); margin:0;">
+              ${ar ? `تم تسجيل طلبك برقم <strong>${escapeHtml(order.id)}</strong> بنجاح! اضغط على الزر بالأسفل لإرسال تفاصيل الطلب كاملة على واتساب AMPORT (${escapeHtml(CFG.BUSINESS_PHONE)}) لتأكيده فورًا.` : `Order <strong>${escapeHtml(order.id)}</strong> saved! Click below to send all order details directly to AMPORT WhatsApp (${escapeHtml(CFG.BUSINESS_PHONE)}).`}
             </p>
             <div class="notice-box">
-              <div><strong>${ar ? "العميل:" : "Customer:"}</strong> ${order.customer.name} (${order.customer.phone})</div>
-              <div><strong>${ar ? "العنوان:" : "Address:"}</strong> ${order.customer.govAr} — ${order.customer.city} — ${order.customer.address}</div>
-              <div><strong>${ar ? "الدفع:" : "Payment:"}</strong> ${order.paymentLabel}</div>
-              <div><strong>${ar ? "الإجمالي:" : "Total:"}</strong> ${order.totalFormatted}</div>
+              <div><strong>${ar ? "العميل:" : "Customer:"}</strong> ${escapeHtml(order.customer.name)} (${escapeHtml(order.customer.phone)})</div>
+              <div><strong>${ar ? "العنوان:" : "Address:"}</strong> ${escapeHtml(order.customer.govAr)} — ${escapeHtml(order.customer.city)} — ${escapeHtml(order.customer.address)}</div>
+              <div><strong>${ar ? "الدفع:" : "Payment:"}</strong> ${escapeHtml(order.paymentLabel)}</div>
+              <div><strong>${ar ? "الإجمالي:" : "Total:"}</strong> ${escapeHtml(order.totalFormatted)}</div>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:12px;">
-              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-burgundy" style="flex:1 1 240px;">
+              <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1 1 240px;">
                 ${ar ? "إرسال الطلب على واتساب الآن" : "SEND ORDER ON WHATSAPP NOW"}
               </a>
               <a href="track.html?order=${encodeURIComponent(order.id)}" class="btn btn-outline" style="flex:1 1 180px;">
                 ${ar ? "تتبّع الطلب" : "TRACK ORDER"}
               </a>
             </div>
-            <p style="font-size:0.82rem; color:var(--grey); margin:0;">
-              ${ar ? "رابط واتساب البديل:" : "Backup WhatsApp link:"} <a href="${CFG.WHATSAPP_LINK}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">${CFG.WHATSAPP_LINK}</a>
+            <p style="font-size:0.82rem; color:var(--muted); margin:0;">
+              ${ar ? "رابط واتساب البديل:" : "Backup WhatsApp link:"} <a href="${escapeHtml(CFG.WHATSAPP_LINK)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">${escapeHtml(CFG.WHATSAPP_LINK)}</a>
             </p>
           </div>
         `;
       }
 
       // Attempt opening WhatsApp directly
-      window.open(waUrl, "_blank", "noopener");
+      window.open(waUrl, "_blank", "noopener,noreferrer");
     });
 
     window.addEventListener("amport:statechange", () => {
@@ -1268,7 +1324,7 @@
         needsRetry = true;
         const loading = document.createElement("span");
         loading.style.fontSize = "0.78rem";
-        loading.style.color = "var(--grey)";
+        loading.style.color = "#A0A0A0";
         loading.textContent = ar ? "جاري تحميل تسجيل دخول Google..." : "Loading Google Sign-In...";
         gsiMount.appendChild(loading);
       }
@@ -1364,7 +1420,7 @@
         if (kind === "checkout") {
           const info = document.createElement("span");
           info.style.fontSize = "0.84rem";
-          info.style.color = "var(--grey)";
+          info.style.color = "var(--muted)";
           info.textContent = isAr()
             ? `تم ربط بيانات الطلب بحسابك (${user.email}):`
             : `Signed in (${user.email}):`;
@@ -1374,7 +1430,7 @@
       } else if (kind === "checkout") {
         const label = document.createElement("span");
         label.style.fontSize = "0.84rem";
-        label.style.color = "var(--grey)";
+        label.style.color = "var(--muted)";
         label.textContent = isAr()
           ? "سجّل الدخول بجوجل لملء الاسم والإيميل تلقائيًا (أو كمل كضيف):"
           : "Sign in with Google to auto-fill name & email (or continue as guest):";
@@ -1389,7 +1445,7 @@
           needsGsiRetry = true;
           const fallback = document.createElement("span");
           fallback.style.fontSize = "0.75rem";
-          fallback.style.color = "var(--grey)";
+          fallback.style.color = "var(--muted)";
           fallback.textContent = isAr() ? "جاري تحميل دخول Google..." : "Loading Google Sign-In...";
           mount.appendChild(fallback);
         }
@@ -1438,13 +1494,13 @@
       }
       const waUrl = S.buildOrderWhatsAppUrl(order);
       out.innerHTML = `
-        <div class="doc-card" style="border-color:var(--burgundy-bright);">
-          <span class="mono-kicker">ORDER // ${order.id}</span>
-          <h2 style="margin-top:8px;">${isAr() ? "الحالة الحالية:" : "Current Status:"} ${order.status}</h2>
-          <p><strong>${isAr() ? "العميل:" : "Customer:"}</strong> ${order.customer.name} · ${order.customer.phone}</p>
-          <p><strong>${isAr() ? "العنوان:" : "Delivery:"}</strong> ${order.customer.govAr} — ${order.customer.city}</p>
-          <p><strong>${isAr() ? "الإجمالي:" : "Total:"}</strong> ${order.totalFormatted} (${order.paymentLabel})</p>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-burgundy btn-sm" style="margin-top:10px;">
+        <div class="doc-card" style="border-color:var(--black);">
+          <span class="mono-kicker">ORDER // ${escapeHtml(order.id)}</span>
+          <h2 style="margin-top:8px;">${isAr() ? "الحالة الحالية:" : "Current Status:"} ${escapeHtml(order.status)}</h2>
+          <p><strong>${isAr() ? "العميل:" : "Customer:"}</strong> ${escapeHtml(order.customer.name)} · ${escapeHtml(order.customer.phone)}</p>
+          <p><strong>${isAr() ? "العنوان:" : "Delivery:"}</strong> ${escapeHtml(order.customer.govAr)} — ${escapeHtml(order.customer.city)}</p>
+          <p><strong>${isAr() ? "الإجمالي:" : "Total:"}</strong> ${escapeHtml(order.totalFormatted)} (${escapeHtml(order.paymentLabel)})</p>
+          <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="margin-top:10px;">
             ${isAr() ? "إعادة إرسال للواتساب" : "RESEND TO WHATSAPP"}
           </a>
         </div>`;
@@ -1464,10 +1520,10 @@
           .map(
             (o) => `<div class="doc-card">
               <div style="display:flex; justify-content:space-between; gap:10px;">
-                <strong>${o.id}</strong>
-                <span class="product-price" style="font-size:0.85rem;">${o.status}</span>
+                <strong>${escapeHtml(o.id)}</strong>
+                <span class="product-price" style="font-size:0.85rem;">${escapeHtml(o.status)}</span>
               </div>
-              <p style="margin:6px 0 0;">${o.totalFormatted} · ${o.customer.govAr}</p>
+              <p style="margin:6px 0 0;">${escapeHtml(o.totalFormatted)} · ${escapeHtml(o.customer.govAr)}</p>
             </div>`
           )
           .join("");
@@ -1615,6 +1671,398 @@
   }
 
   // --------------------------------------------------------------------------
+  // 9. Enter Curtain (Slides Up to Reveal Pure White Storefront)
+  // --------------------------------------------------------------------------
+  function initEnterCurtain() {
+    const curtain = document.getElementById("enter-curtain");
+    if (!curtain) return;
+
+    const enterBtn = curtain.querySelector("[data-enter-store]");
+    const replayBtns = document.querySelectorAll("[data-replay-cover]");
+    const alreadyEntered =
+      Boolean(window.location.hash) || sessionStorage.getItem("amport_entered_v1") === "1";
+
+    function enterStore(immediate) {
+      if (immediate) {
+        curtain.style.transition = "none";
+      }
+      curtain.classList.add("is-entered");
+      document.body.style.overflow = "";
+      try {
+        sessionStorage.setItem("amport_entered_v1", "1");
+      } catch {}
+      if (immediate) {
+        requestAnimationFrame(() => {
+          curtain.style.transition = "";
+        });
+      }
+    }
+
+    function showCover() {
+      curtain.classList.remove("is-entered");
+      document.body.style.overflow = "hidden";
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    if (alreadyEntered) {
+      enterStore(true);
+    } else {
+      document.body.style.overflow = "hidden";
+    }
+
+    if (enterBtn) {
+      enterBtn.addEventListener("click", () => enterStore(false));
+    }
+
+    replayBtns.forEach((b) => {
+      b.addEventListener("click", showCover);
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 10. Interactive "Know Your Size" Calculator (Height + Weight + Fit -> Highlighted Chart)
+  // --------------------------------------------------------------------------
+  function recommendSize(heightCm, weightKg, fitMode) {
+    // Weighted body frame index calibrated so 178 cm / 75 kg = Size M
+    let score = 0;
+    if (heightCm < 168) score += 0;
+    else if (heightCm < 179) score += 1;
+    else if (heightCm < 187) score += 2;
+    else score += 3;
+
+    let wScore = 0;
+    if (weightKg < 64) wScore = 0;
+    else if (weightKg < 80) wScore = 1;
+    else if (weightKg < 94) wScore = 2;
+    else wScore = 3;
+
+    let combined = Math.max(score, wScore);
+    if (score === 0 && wScore === 1) combined = 1;
+    if (fitMode === "regular" && combined > 0 && heightCm < 176 && weightKg < 72) {
+      combined = Math.max(0, combined - 1);
+    }
+    if (fitMode === "oversized" && weightKg >= 78 && heightCm >= 178 && combined === 1) {
+      combined = 2;
+    }
+
+    return ["S", "M", "L", "XL"][Math.min(3, Math.max(0, combined))];
+  }
+
+  function initSizeCalculators() {
+    const containers = document.querySelectorAll("[data-size-calculator]");
+    const modal = document.getElementById("size-guide-modal");
+    const openBtns = document.querySelectorAll("[data-open-size-modal]");
+    const closeBtns = document.querySelectorAll("[data-close-size-modal]");
+
+    if (modal) {
+      openBtns.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          // If on product.html and clicking anchor, still open modal cleanly
+          if (btn.tagName === "A") e.preventDefault();
+          modal.classList.add("is-open");
+          const firstInput = modal.querySelector("input[name='height']");
+          if (firstInput) setTimeout(() => firstInput.focus(), 40);
+        });
+      });
+
+      closeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => modal.classList.remove("is-open"));
+      });
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("is-open");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) {
+          modal.classList.remove("is-open");
+        }
+      });
+    }
+
+    if (containers.length === 0) return;
+
+    function renderCalculator(box) {
+      const ar = isAr();
+      const chart = D.sizeGuide || [];
+      let fitMode = box.dataset.fitMode || "oversized";
+      let recommended = box.dataset.recSize || "";
+      const hasPdp = Boolean(document.querySelector("[data-pdp-root]"));
+
+      box.innerHTML = `
+        <div class="size-guide-grid">
+          <form class="kys-form" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="form-group">
+              <label class="form-label">${ar ? "الطول (سم) — Height (cm)" : "Height (cm)"}</label>
+              <input type="number" name="height" class="field-input" min="130" max="225" required placeholder="178" value="${box.dataset.lastHeight || ""}" style="direction:ltr;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${ar ? "الوزن (كجم) — Weight (kg)" : "Weight (kg)"}</label>
+              <input type="number" name="weight" class="field-input" min="35" max="175" required placeholder="75" value="${box.dataset.lastWeight || ""}" style="direction:ltr;" />
+            </div>
+            <div class="form-group">
+              <span class="form-label">${ar ? "تفضيل القصة — Fit Preference" : "Fit Preference"}</span>
+              <div class="size-fit-toggle">
+                <button type="button" class="fit-option-btn ${fitMode === "oversized" ? "is-active" : ""}" data-fit="oversized">
+                  ${ar ? "أوفرسايزد / Oversized" : "Oversized Boxy"}
+                </button>
+                <button type="button" class="fit-option-btn ${fitMode === "regular" ? "is-active" : ""}" data-fit="regular">
+                  ${ar ? "مظبوط أكثر / Fitted" : "Regular / Fitted"}
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              ${ar ? "احسب مقاسي — FIND MY SIZE" : "FIND MY SIZE"}
+            </button>
+            <div data-kys-result></div>
+            <p style="margin:2px 0 0; font-size:0.82rem; color:var(--muted);">
+              ${ar ? "لسه محتار في مقاسك؟" : "Still unsure about your size?"}
+              <a href="${CFG.WHATSAPP_LINK}" target="_blank" rel="noopener noreferrer" data-kys-wa style="color:var(--black); font-weight:700; text-decoration:underline;">
+                ${ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}
+              </a>
+            </p>
+          </form>
+
+          <div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; font-weight:700;">
+              ${ar ? "جدول المقاسات (سم) — Size chart (cm)" : "Size chart (cm)"}
+            </h3>
+            <table class="size-table">
+              <thead>
+                <tr>
+                  <th>${ar ? "المقاس" : "Size"}</th>
+                  <th>${ar ? "الطول" : "Length"}</th>
+                  <th>${ar ? "العرض" : "Width"}</th>
+                  <th>${ar ? "الكم" : "Sleeve"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${chart
+                  .map(
+                    (r) => `
+                  <tr data-size-row="${r.size}" class="${recommended === r.size ? "is-recommended-row" : ""}">
+                    <td><strong>${r.size}</strong></td>
+                    <td>${r.length}</td>
+                    <td>${r.chest}</td>
+                    <td>${r.sleeve}</td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const form = box.querySelector(".kys-form");
+      const resultEl = box.querySelector("[data-kys-result]");
+      const waLink = box.querySelector("[data-kys-wa]");
+
+      function showResult(sz, h, w) {
+        box.dataset.recSize = sz;
+        box.querySelectorAll("[data-size-row]").forEach((tr) => {
+          tr.classList.toggle("is-recommended-row", tr.getAttribute("data-size-row") === sz);
+        });
+
+        const waMsg = `أهلاً AMPORT، طولي ${h} سم ووزني ${w} كجم، وحاسبة الموقع رشحتلي مقاس ${sz}. ممكن تأكدولي المقاس المناسب؟`;
+        if (waLink) {
+          waLink.href = `https://wa.me/${CFG.WHATSAPP_PHONE}?text=${encodeURIComponent(waMsg)}`;
+        }
+
+        resultEl.innerHTML = `
+          <div class="size-result-card">
+            <span class="size-result-badge">${sz}</span>
+            <div style="flex:1;">
+              <strong style="display:block; font-size:0.96rem; color:var(--black);">
+                ${ar ? `مقاسك المقترح: مقاس ${sz}` : `Your recommended size: Size ${sz}`}
+              </strong>
+              <span style="display:block; font-size:0.78rem; color:var(--muted);">
+                ${ar ? `بناءً على طولك (${h} سم) ووزنك (${w} كجم)` : `Based on ${h} cm height and ${w} kg weight`}
+              </span>
+            </div>
+            ${
+              hasPdp
+                ? `<button type="button" class="btn btn-primary btn-sm" data-apply-rec="${sz}">${
+                    ar ? `اختيار ${sz}` : `Select ${sz}`
+                  }</button>`
+                : `<a href="product.html" class="btn btn-primary btn-sm">${ar ? "اذهب للمنتج" : "Shop Now"}</a>`
+            }
+          </div>
+        `;
+
+        const applyBtn = resultEl.querySelector("[data-apply-rec]");
+        if (applyBtn) {
+          applyBtn.addEventListener("click", () => {
+            window.dispatchEvent(new CustomEvent("amport:select-size", { detail: { size: sz } }));
+            if (modal) modal.classList.remove("is-open");
+            showToast(ar ? `تم اختيار مقاس ${sz}` : `Selected Size ${sz}`);
+          });
+        }
+      }
+
+      if (recommended && box.dataset.lastHeight && box.dataset.lastWeight) {
+        showResult(recommended, box.dataset.lastHeight, box.dataset.lastWeight);
+      }
+
+      box.querySelectorAll("[data-fit]").forEach((fb) => {
+        fb.addEventListener("click", () => {
+          fitMode = fb.getAttribute("data-fit");
+          box.dataset.fitMode = fitMode;
+          box.querySelectorAll("[data-fit]").forEach((x) => x.classList.toggle("is-active", x === fb));
+          const hVal = Number(form.elements.height.value);
+          const wVal = Number(form.elements.weight.value);
+          if (hVal >= 130 && wVal >= 35) {
+            showResult(recommendSize(hVal, wVal, fitMode), hVal, wVal);
+          }
+        });
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const h = Number(form.elements.height.value);
+        const w = Number(form.elements.weight.value);
+        if (!Number.isFinite(h) || !Number.isFinite(w) || h < 130 || w < 35) {
+          showToast(ar ? "أدخل طول ووزن صحيحين" : "Enter valid height and weight");
+          return;
+        }
+        box.dataset.lastHeight = String(h);
+        box.dataset.lastWeight = String(w);
+        const sz = recommendSize(h, w, fitMode);
+        showResult(sz, h, w);
+      });
+    }
+
+    containers.forEach(renderCalculator);
+    window.addEventListener("amport:statechange", () => {
+      containers.forEach(renderCalculator);
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 11. Editorial Winter Snow Canvas (Lightweight, Multi-Depth, Monochrome)
+  // --------------------------------------------------------------------------
+  function initWinterSnow() {
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    const canvases = document.querySelectorAll("canvas[data-snow-layer]");
+    if (canvases.length === 0) return;
+
+    const systems = [];
+
+    canvases.forEach((canvas) => {
+      const mode = canvas.getAttribute("data-snow-layer");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+      let inView = true;
+
+      if (mode !== "ambient" && "IntersectionObserver" in window && canvas.parentElement) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            inView = entries[0] ? entries[0].isIntersecting : true;
+          },
+          { threshold: 0.01 }
+        );
+        io.observe(canvas.parentElement);
+      }
+
+      function isActive() {
+        if (mode !== "ambient" && canvas.parentElement && canvas.parentElement.classList.contains("is-entered")) {
+          return false;
+        }
+        return inView;
+      }
+
+      function resize() {
+        const rect = canvas.parentElement
+          ? canvas.parentElement.getBoundingClientRect()
+          : { width: window.innerWidth, height: window.innerHeight };
+        width = mode === "ambient" ? window.innerWidth : Math.max(300, Math.round(rect.width));
+        height = mode === "ambient" ? window.innerHeight : Math.max(300, Math.round(rect.height));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const density = mode === "ambient" ? 24 : Math.min(58, Math.max(24, Math.floor((width * height) / 21000)));
+        if (flakes.length === 0 || Math.abs(flakes.length - density) > 12) {
+          flakes = Array.from({ length: density }, () => createFlake(true));
+        }
+      }
+
+      function createFlake(randomY) {
+        const depth = Math.random(); // 0 = far/small/slow, 1 = near/larger/faster
+        const radius = mode === "ambient" ? 0.9 + depth * 1.5 : 0.8 + depth * 2.1;
+        return {
+          x: Math.random() * (width || window.innerWidth),
+          y: randomY ? Math.random() * (height || window.innerHeight) : -8,
+          r: radius,
+          vy: (mode === "ambient" ? 0.42 : 0.52) + depth * 1.0,
+          vx: (Math.random() - 0.5) * 0.24,
+          swayAmp: 0.25 + depth * 0.5,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.012 + Math.random() * 0.015,
+          alpha: mode === "ambient" ? 0.11 + depth * 0.14 : 0.22 + depth * 0.56
+        };
+      }
+
+      function step() {
+        if (!width || !height || !isActive()) return;
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.swayPhase += f.swaySpeed;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.swayPhase) * f.swayAmp;
+
+          if (f.y > height + 8) {
+            flakes[i] = createFlake(false);
+            continue;
+          }
+          if (f.x > width + 8) f.x = -6;
+          else if (f.x < -8) f.x = width + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle =
+            mode === "ambient"
+              ? `rgba(115, 120, 130, ${f.alpha})`
+              : `rgba(255, 255, 255, ${f.alpha})`;
+          ctx.fill();
+        }
+      }
+
+      resize();
+      systems.push({ resize, step });
+    });
+
+    let rafId = null;
+    function loop() {
+      if (!document.hidden) {
+        for (let i = 0; i < systems.length; i++) {
+          systems[i].step();
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", () => {
+      for (let i = 0; i < systems.length; i++) systems[i].resize();
+    });
+
+    rafId = requestAnimationFrame(loop);
+    window.addEventListener("beforeunload", () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    });
+  }
+
+  // --------------------------------------------------------------------------
   // Boot
   // --------------------------------------------------------------------------
   window.addEventListener("amport:statechange", () => {
@@ -1625,7 +2073,9 @@
     renderAuthSlots();
   });
 
+  initEnterCurtain();
   initGlobalUI();
+  initHomeFilters();
   renderHomeProducts();
   initShopPage();
   initProductPage();
@@ -1635,4 +2085,6 @@
   initTrackPage();
   renderAuthSlots();
   initCommunityGallery();
+  initSizeCalculators();
+  initWinterSnow();
 })();

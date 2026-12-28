@@ -1,23 +1,104 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMPORT — WORN EVERYWHERE | EST. IN FAYOUM</title>
-  <meta name="description" content="AMPORT — متجر ستريت وير مصري من الفيوم. Batch 001: هودي هاف زيب أوفرسايزد بالأسود والرمادي. WORN EVERYWHERE." />
+  <meta name="description" content="AMPORT — متجر ستريت وير مصري من الفيوم. Batch 001: هودي هاف زيب أوفرسايزد بالأسود والرمادي والبرجندي. WORN EVERYWHERE." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="assets/hero-desktop.webp" media="(min-width: 768px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/hero-mobile.webp" media="(max-width: 767px)" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261220b" />
+  <link rel="stylesheet" href="css/styles.css?v=20261228c" />
 </head>
 <body>
-  <div class="top-bar">
-    <span data-i18n="top_bar_1">EST. IN FAYOUM — WORN EVERYWHERE</span>
-    <span class="top-bar-sep">|</span>
-    <span data-i18n="top_bar_2">BATCH 001 متاح الآن — شحن لجميع الـ 27 محافظة</span>
+  <!-- Ambient Falling Snow Overlay (Respects prefers-reduced-motion) -->
+  <canvas class="snow-canvas snow-canvas--ambient" data-snow-layer="ambient" aria-hidden="true"></canvas>
+
+  <!-- 0. ENTER PAGE CURTAIN (Full-screen cover that slides up smoothly on Enter) -->
+  <div id="enter-curtain" class="enter-curtain" role="region" aria-label="AMPORT Entrance">
+    <picture class="hero-picture">
+      <source media="(max-width: 767px)" srcset="assets/hero-mobile.webp" type="image/webp" width="1024" height="768" />
+      <img
+        class="hero-bg-media"
+        src="assets/hero-desktop.webp"
+        alt="أربعة شباب يرتدون هوديز AMPORT بالأسود والبرجندي والرمادي في شارع ليلي"
+        width="1024"
+        height="768"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </picture>
+    <div class="enter-scrim"></div>
+    <canvas class="snow-canvas" data-snow-layer="dark" aria-hidden="true"></canvas>
+
+    <!-- Animated Clockwise Text Frame -->
+    <div class="hero-frame" aria-hidden="true">
+      <div class="hero-frame-edge hero-frame-edge--top">
+        <div class="hero-frame-track hero-frame-track--right">
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+        </div>
+      </div>
+      <div class="hero-frame-edge hero-frame-edge--right">
+        <div class="hero-frame-track hero-frame-track--down">
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+        </div>
+      </div>
+      <div class="hero-frame-edge hero-frame-edge--bottom">
+        <div class="hero-frame-track hero-frame-track--left">
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+        </div>
+      </div>
+      <div class="hero-frame-edge hero-frame-edge--left">
+        <div class="hero-frame-track hero-frame-track--up">
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+          <span class="hero-frame-seq">WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp; WORN EVERYWHERE &nbsp;•&nbsp; EST. IN FAYOUM &nbsp;•&nbsp;</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="enter-top-strip">
+      <span>EST. IN FAYOUM</span>
+      <span>AMPORT // BATCH 001</span>
+      <span>LIVE NOW</span>
+    </div>
+
+    <div class="enter-bottom-box">
+      <h1 class="enter-brand-big">AMPORT</h1>
+      <p class="enter-sub" data-i18n="hero_sub">
+        ستريت وير مصري طالع من الفيوم بخامة تقيلة، ياقة مبطنة، وبايبنج أبيض واضح. اتصمم عشان يتلبس في كل مكان.
+      </p>
+      <button type="button" class="enter-cta-btn" data-enter-store>
+        ENTER STORE — ادخل المتجر
+      </button>
+    </div>
   </div>
 
-  <!-- HEADER: Centered Clear AMPORT Wordmark -->
+  <!-- Top Jet-Black Scrolling Ticker -->
+  <div class="top-marquee-bar" aria-hidden="true">
+    <div class="top-marquee-track">
+      <span class="top-marquee-seq">
+        <span>AMPORT BATCH 001 LIVE</span><span>•</span>
+        <span>EST. IN FAYOUM, EGYPT</span><span>•</span>
+        <span>WORN EVERYWHERE</span><span>•</span>
+        <span>SHIPPING ALL 27 GOVERNORATES</span><span>•</span>
+        <span>WHATSAPP &amp; COD AVAILABLE</span><span>•</span>
+      </span>
+      <span class="top-marquee-seq">
+        <span>AMPORT BATCH 001 LIVE</span><span>•</span>
+        <span>EST. IN FAYOUM, EGYPT</span><span>•</span>
+        <span>WORN EVERYWHERE</span><span>•</span>
+        <span>SHIPPING ALL 27 GOVERNORATES</span><span>•</span>
+        <span>WHATSAPP &amp; COD AVAILABLE</span><span>•</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- HEADER: Crisp White Bar with Centered AMPORT Wordmark -->
   <header class="site-header">
     <div class="container header-inner">
       <div class="header-start">
@@ -46,7 +127,7 @@
           <span>♡</span>
           <span class="badge-count" data-wish-count>0</span>
         </a>
-        <button type="button" class="icon-btn is-burgundy" data-open-cart aria-label="Shopping Bag">
+        <button type="button" class="icon-btn is-solid" data-open-cart aria-label="Shopping Bag">
           <span data-i18n="nav_cart">السلة</span>
           <span class="badge-count" data-cart-count>0</span>
         </button>
@@ -77,12 +158,12 @@
         <button type="button" class="btn btn-outline btn-sm" data-lang-toggle>EN</button>
         <button type="button" class="btn btn-outline btn-sm" data-curr-toggle>EGP</button>
       </div>
-      <a href="checkout.html" class="btn btn-burgundy" style="width:100%;" data-i18n="cart_checkout">إتمام الطلب</a>
+      <a href="checkout.html" class="btn btn-primary" style="width:100%;" data-i18n="cart_checkout">إتمام الطلب</a>
     </div>
   </div>
 
   <main>
-    <!-- 1. FULL-SCREEN EDITORIAL HERO (4:3 Streetwear Photo) -->
+    <!-- 1. HOMEPAGE HERO (Remains inside homepage after Enter, harmonized to Black & White) -->
     <section class="hero-editorial">
       <picture class="hero-picture">
         <source media="(max-width: 767px)" srcset="assets/hero-mobile.webp" type="image/webp" width="1024" height="768" />
@@ -97,6 +178,9 @@
         />
       </picture>
       <div class="hero-scrim"></div>
+      <canvas class="snow-canvas" data-snow-layer="dark" aria-hidden="true"></canvas>
+
+      <!-- Animated Clockwise Text Frame -->
       <div class="hero-frame" aria-hidden="true">
         <div class="hero-frame-edge hero-frame-edge--top">
           <div class="hero-frame-track hero-frame-track--right">
@@ -123,32 +207,33 @@
           </div>
         </div>
       </div>
+
       <div class="container hero-content">
         <div class="hero-inner-grid">
           <div>
             <span class="hero-kicker-badge" data-i18n="hero_badge">BATCH 001 // EST. IN FAYOUM</span>
-            <h1 class="hero-headline">WORN EVERYWHERE</h1>
+            <h2 class="hero-headline">WORN EVERYWHERE</h2>
             <p class="hero-subline" data-i18n="hero_sub">
               ستريت وير مصري طالع من الفيوم بخامة تقيلة، ياقة مبطنة، وبايبنج أبيض واضح. اتصمم عشان يتلبس في كل مكان.
             </p>
             <div class="hero-cta-row">
-              <a href="product.html" class="btn btn-burgundy" data-i18n="hero_cta_buy">اطلب دلوقتي</a>
-              <a href="shop.html" class="btn btn-primary" data-i18n="hero_cta_shop">تصفّح المتجر</a>
-              <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="btn_wa_order">اطلب عبر واتساب</a>
+              <a href="product.html" class="btn btn-hero-primary" data-i18n="hero_cta_buy">اطلب دلوقتي</a>
+              <a href="shop.html" class="btn btn-hero-ghost" data-i18n="hero_cta_shop">تصفّح المتجر</a>
+              <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-hero-ghost" data-i18n="btn_wa_order">اطلب عبر واتساب</a>
             </div>
           </div>
 
           <div class="hero-meta-card">
             <div class="hero-meta-card-row">
-              <span style="color:var(--grey);" data-i18n="hero_m1_k">الإصدار الحالي</span>
+              <span class="hero-meta-key" data-i18n="hero_m1_k">الإصدار الحالي</span>
               <strong data-i18n="hero_m1_v">BATCH 001 (أسود / رمادي / برجندي)</strong>
             </div>
             <div class="hero-meta-card-row">
-              <span style="color:var(--grey);" data-i18n="hero_m2_k">الشحن</span>
+              <span class="hero-meta-key" data-i18n="hero_m2_k">الشحن</span>
               <strong data-i18n="hero_m2_v">27 محافظة في مصر</strong>
             </div>
             <div class="hero-meta-card-row">
-              <span style="color:var(--grey);" data-i18n="hero_m3_k">طلب مباشر</span>
+              <span class="hero-meta-key" data-i18n="hero_m3_k">طلب مباشر</span>
               <strong data-i18n="hero_m3_v">السلة أو واتساب الفوري</strong>
             </div>
           </div>
@@ -156,13 +241,31 @@
       </div>
     </section>
 
-    <!-- 2. FEATURED / BATCH 001 DROP -->
-    <section id="batch-001" class="section">
+    <!-- Minimalist Filter Strip (Matches Video 00:02) -->
+    <div class="storefront-filter-bar">
+      <div class="container filter-bar-inner">
+        <div class="filter-pills" role="tablist" aria-label="تصفية المنتجات">
+          <button type="button" class="filter-pill-btn is-active" data-home-filter="all">ALL / الكل</button>
+          <button type="button" class="filter-pill-btn" data-home-filter="black">BLACK / أسود</button>
+          <button type="button" class="filter-pill-btn" data-home-filter="grey">GREY / رمادي</button>
+          <button type="button" class="filter-pill-btn" data-home-filter="burgundy">BURGUNDY / برجندي</button>
+        </div>
+        <div class="filter-pills">
+          <button type="button" class="filter-pill-btn" data-open-size-modal>اعرف مقاسك / Size Guide</button>
+          <button type="button" class="filter-pill-btn" data-replay-cover>Cover / الغلاف</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 4-COLUMN STUDIO PRODUCT GRID (Exact Video Style) -->
+    <section id="batch-001" class="section" style="padding-top:28px;">
       <div class="container">
         <div class="section-head">
-          <span class="mono-kicker" data-i18n="sec_featured_k">01 // DROP &amp; FEATURED</span>
           <div class="section-head-row">
-            <h2 class="section-title" data-i18n="sec_featured_t">BATCH 001 — FEATURED</h2>
+            <div>
+              <span class="mono-kicker" data-i18n="sec_featured_k">01 // DROP &amp; FEATURED</span>
+              <h2 class="section-title" style="margin-top:6px;" data-i18n="sec_featured_t">BATCH 001 — FEATURED</h2>
+            </div>
             <p class="section-desc" data-i18n="sec_featured_d">
               أول إصدار من AMPORT. أسعار تجريبية قابلة للتعديل (1000 ج.م) ومخزون مستقل لكل مقاس.
             </p>
@@ -173,12 +276,12 @@
       </div>
     </section>
 
-    <!-- 3. LOOKBOOK (AI Back Editorial Shot) -->
+    <!-- 2. LOOKBOOK (Back Editorial Shot) -->
     <section class="section section-alt">
       <div class="container">
         <div class="lookbook-grid">
           <div class="lookbook-media">
-            <img src="assets/look-back.jpg" alt="AMPORT WORN EVERYWHERE — إطلالة خلفية للهودي الأسود" />
+            <img src="assets/look-back.jpg" alt="AMPORT WORN EVERYWHERE — إطلالة خلفية للهودي الأسود" loading="lazy" />
           </div>
           <div class="lookbook-copy">
             <div>
@@ -189,15 +292,15 @@
               </p>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a href="product.html?id=amp-b01-black" class="btn btn-burgundy" data-i18n="sec_look_cta">استكشف التفاصيل</a>
-              <a href="shop.html" class="btn btn-outline" data-i18n="hero_cta_shop">تصفّح المتجر</a>
+              <a href="product.html?id=amp-b01-black" class="btn btn-primary" data-i18n="sec_look_cta">استكشف التفاصيل</a>
+              <button type="button" class="btn btn-outline" data-open-size-modal>اعرف مقاسك (طول ووزن)</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3B. CUSTOMER COMMUNITY CAROUSEL (Synced with assets/community/community.json) -->
+    <!-- 3. CUSTOMER COMMUNITY CAROUSEL (Synced with assets/community/community.json) -->
     <section id="community-gallery" class="section community-section" aria-labelledby="community-title">
       <div class="container">
         <div class="section-head">
@@ -206,7 +309,7 @@
             <div>
               <h2 id="community-title" class="section-title">AMPORT FAMILY // WORN EVERYWHERE</h2>
               <p class="section-desc" style="margin-top:8px;">
-                ناس لبست AMPORT وصوّرت بيه. تاج <span class="en-cond" style="color:var(--pure-white);">@amport.eg</span> وهنضيفك هنا.
+                ناس لبست AMPORT وصوّرت بيه. تاج <span class="en-cond" style="color:var(--black);">@amport.eg</span> وهنضيفك هنا.
               </p>
             </div>
             <div class="community-arrows" aria-label="التحكم في معرض الصور">
@@ -245,7 +348,7 @@
 
         <div class="community-footer">
           <div class="community-actions">
-            <a href="https://ig.me/m/amport.eg" target="_blank" rel="noopener noreferrer" class="btn btn-burgundy btn-sm">ابعت صورتك</a>
+            <a href="https://ig.me/m/amport.eg" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">ابعت صورتك</a>
             <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">أو ابعتها على واتساب</a>
           </div>
           <p class="community-consent-note">بننشر صورك بموافقتك فقط.</p>
@@ -262,10 +365,10 @@
               <span class="mono-kicker" data-i18n="sec_story_k">03 // ORIGIN</span>
               <h2 class="section-title" style="margin-top:12px;" data-i18n="sec_story_t">EST. IN FAYOUM</h2>
             </div>
-            <p style="margin:0; font-size:1.02rem; color:var(--pure-white);" data-i18n="sec_story_p1">
+            <p style="margin:0; font-size:1.02rem; color:var(--black); font-weight:600;" data-i18n="sec_story_p1">
               AMPORT بدأ من الفيوم بفكرة واضحة: لبس ستريت وير تقيل بتقفيل محترم ينافس في أي مدينة، بدون تصنّع.
             </p>
-            <p style="margin:0; color:var(--grey);" data-i18n="sec_story_p2">
+            <p style="margin:0; color:var(--muted);" data-i18n="sec_story_p2">
               كل قطعة بتطلع برقم باتش، ومع البداية في Batch 001 ركزنا على كل تفصيلة من السوستة لحد تطريز الضهر.
             </p>
             <div>
@@ -297,7 +400,7 @@
             <div>
               <span class="mono-kicker">INSTAGRAM</span>
               <p class="family-handle">@amport.eg</p>
-              <p style="color:var(--grey); font-size:0.9rem;">كواليس التصنيع، صور اللوك بوك، وأخبار الدروبات الجديدة.</p>
+              <p style="color:var(--muted); font-size:0.9rem;">كواليس التصنيع، صور اللوك بوك، وأخبار الدروبات الجديدة.</p>
             </div>
             <a href="https://instagram.com/amport.eg" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Instagram</a>
           </article>
@@ -306,16 +409,16 @@
             <div>
               <span class="mono-kicker">WHATSAPP DIRECT</span>
               <p class="family-handle">+20 102 316 3649</p>
-              <p style="color:var(--grey); font-size:0.9rem;">استفسارات المقاسات، الطلب المباشر، وتأكيد طلبات السلة.</p>
+              <p style="color:var(--muted); font-size:0.9rem;">استفسارات المقاسات، الطلب المباشر، وتأكيد طلبات السلة.</p>
             </div>
-            <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-burgundy btn-sm">WhatsApp Direct</a>
+            <a href="https://wa.me/message/FMLMKYYCQZTCB1" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">WhatsApp Direct</a>
           </article>
 
           <article class="family-card">
             <div>
               <span class="mono-kicker">WHATSAPP CHANNEL</span>
               <p class="family-handle">AMPORT UPDATES</p>
-              <p style="color:var(--grey); font-size:0.9rem;">انضم لقناة الواتساب الرسمية لتنبيهات الإطلاق والباتشات الجديدة.</p>
+              <p style="color:var(--muted); font-size:0.9rem;">انضم لقناة الواتساب الرسمية لتنبيهات الإطلاق والباتشات الجديدة.</p>
             </div>
             <a href="https://whatsapp.com/channel/0029VbDuYWi4Y9lslM4AOP13" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Join Channel</a>
           </article>
@@ -328,15 +431,15 @@
       <div class="container">
         <div class="newsletter-box">
           <div>
-            <span class="mono-kicker" style="color:var(--pure-white);" data-i18n="newsletter_k">05 // NEWSLETTER</span>
-            <h2 class="section-title" style="margin-top:8px;" data-i18n="newsletter_t">DROP ALERTS &amp; EARLY ACCESS</h2>
-            <p style="margin:8px 0 0; color:#EAEAEA; font-size:0.94rem;" data-i18n="newsletter_d">
+            <span class="mono-kicker" style="color:#BDBDBD;" data-i18n="newsletter_k">05 // NEWSLETTER</span>
+            <h2 class="section-title" style="margin-top:8px; color:var(--pure-white);" data-i18n="newsletter_t">DROP ALERTS &amp; EARLY ACCESS</h2>
+            <p style="margin:8px 0 0; color:#D4D4D4; font-size:0.94rem;" data-i18n="newsletter_d">
               سجّل إيميلك عشان يوصلك موعد الدروب الجاي وكود الدخول المبكر لعيلة AMPORT.
             </p>
           </div>
           <form data-newsletter-form style="display:flex; flex-direction:column; gap:12px;">
             <input type="email" class="field-input" required placeholder="name@example.com" />
-            <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:#F2F2F2; cursor:pointer;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:#EAEAEA; cursor:pointer;">
               <input type="checkbox" required />
               <span data-i18n="newsletter_consent">أوافق على استلام إشعارات الدروب حسب سياسة الخصوصية.</span>
             </label>
@@ -353,8 +456,8 @@
       <div class="footer-grid">
         <div>
           <span class="brand-wordmark-text" style="font-size:2rem;">AMPORT</span>
-          <p style="color:var(--grey); font-size:0.9rem; max-width:34ch;" data-i18n="footer_desc">
-            براند ستريت وير مصري من الفيوم. الأسود والأبيض والبرجندي — مصمم للشارع.
+          <p style="color:#A0A0A0; font-size:0.9rem; max-width:34ch;" data-i18n="footer_desc">
+            براند ستريت وير مصري من الفيوم. الأبيض والأسود الصريح — مصمم للشارع.
           </p>
           <span class="mono-kicker">EST. IN FAYOUM // WORN EVERYWHERE</span>
         </div>
@@ -400,27 +503,41 @@
   <div class="drawer-backdrop" data-cart-backdrop>
     <aside class="cart-drawer" aria-label="Shopping Bag">
       <div class="cart-drawer-head">
-        <strong class="en-cond" style="font-size:1.1rem; color:var(--pure-white);" data-i18n="cart_title">سلة المشتريات</strong>
+        <strong class="en-cond" style="font-size:1.1rem;" data-i18n="cart_title">سلة المشتريات</strong>
         <button type="button" class="icon-btn" data-close-cart>✕</button>
       </div>
       <div class="cart-drawer-items" data-drawer-items></div>
       <div class="cart-drawer-foot">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="color:var(--grey);" data-i18n="cart_subtotal">المجموع الفرعي</span>
+          <span style="color:var(--muted);" data-i18n="cart_subtotal">المجموع الفرعي</span>
           <strong style="font-size:1.15rem;" data-drawer-subtotal>0 EGP</strong>
         </div>
-        <a href="checkout.html" class="btn btn-burgundy" data-i18n="cart_checkout">إتمام الطلب</a>
+        <a href="checkout.html" class="btn btn-primary" data-i18n="cart_checkout">إتمام الطلب</a>
         <a href="cart.html" class="btn btn-outline btn-sm" data-i18n="cart_view">فتح صفحة السلة</a>
       </div>
     </aside>
   </div>
 
+  <!-- Know Your Size Modal (Same Interactive Height & Weight Calculator as Video) -->
+  <div id="size-guide-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sg-modal-title">
+    <div class="size-modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; border-bottom:1px solid var(--line); padding-bottom:12px;">
+        <div>
+          <span class="mono-kicker">AMPORT SIZE GUIDE</span>
+          <h2 id="sg-modal-title" style="margin:4px 0 0; font-size:1.5rem;">Know Your Size — اعرف مقاسك</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-size-modal aria-label="Close">✕</button>
+      </div>
+      <div data-size-calculator></div>
+    </div>
+  </div>
+
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="js/config.js"></script>
-  <script src="js/store-data.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/store.js?v=20261220b"></script>
-  <script src="js/main.js?v=20261220b"></script>
-  <script type="module" src="js/firebase-products.js?v=20261221"></script>
+  <script defer src="js/config.js?v=20261228c"></script>
+  <script defer src="js/store-data.js?v=20261228c"></script>
+  <script defer src="js/i18n.js?v=20261228c"></script>
+  <script defer src="js/store.js?v=20261228c"></script>
+  <script defer src="js/main.js?v=20261228c"></script>
+  <script type="module" src="js/firebase-products.js?v=20261228c"></script>
 </body>
 </html>

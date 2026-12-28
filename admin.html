@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261221" />
+  <link rel="stylesheet" href="css/styles.css?v=20261228c" />
 </head>
 <body>
   <header class="site-header">
@@ -33,7 +33,7 @@
       <div class="container">
         <span class="mono-kicker">PRIVATE // FIRESTORE PRODUCT MANAGER</span>
         <h1>OWNER ADMIN</h1>
-        <p style="color:var(--grey);">
+        <p style="color:var(--muted);">
           إدارة المنتجات والمخزون حسب اللون والمقاس عبر Firestore — الطلبات تظل عبر واتساب فقط، والصور من مجلد <code style="direction:ltr;">/assets</code>.
         </p>
       </div>
@@ -45,24 +45,24 @@
         <div id="admin-login-card" class="form-card" style="max-width:520px; margin-inline:auto; text-align:center;">
           <span class="mono-kicker" style="justify-content:center;">FIREBASE GOOGLE AUTH</span>
           <h2 style="margin:6px 0 0;">تسجيل دخول المالك</h2>
-          <p style="color:var(--grey); margin:0;">
+          <p style="color:var(--muted); margin:0;">
             سجّل الدخول بحساب Google المالك لعرض الـ UID الخاص بك وإدارة مجموعة <code style="direction:ltr;">products</code> في Firestore.
           </p>
-          <button type="button" id="admin-signin-btn" class="btn btn-burgundy">
+          <button type="button" id="admin-signin-btn" class="btn btn-primary">
             تسجيل الدخول بحساب Google
           </button>
-          <p id="admin-auth-status" style="margin:0; font-size:0.84rem; color:var(--grey);"></p>
+          <p id="admin-auth-status" style="margin:0; font-size:0.84rem; color:var(--muted);"></p>
         </div>
 
         <!-- Access Denied Gate (for any non-owner Google account) -->
         <div id="admin-denied-card" class="form-card" style="max-width:520px; margin-inline:auto; text-align:center; border-color:#ff6b6b;" hidden>
           <span class="mono-kicker" style="justify-content:center;">ACCESS DENIED // OWNER ONLY</span>
           <h2 style="margin:6px 0 0;">غير مصرح بالدخول</h2>
-          <p style="color:var(--grey); margin:0;">
+          <p style="color:var(--muted); margin:0;">
             هذا الحساب غير مخوّل لإدارة منتجات AMPORT. هذه اللوحة متاحة لحساب المالك فقط.
           </p>
           <code id="admin-denied-uid" class="admin-uid-code" style="margin-inline:auto;"></code>
-          <button type="button" id="admin-denied-signout-btn" class="btn btn-burgundy">
+          <button type="button" id="admin-denied-signout-btn" class="btn btn-primary">
             تسجيل الخروج
           </button>
         </div>
@@ -77,7 +77,7 @@
                 <code id="admin-uid-value" class="admin-uid-code">...</code>
                 <button type="button" id="admin-copy-uid-btn" class="btn btn-primary btn-sm">نسخ UID</button>
               </div>
-              <p id="admin-signed-name" style="margin:8px 0 0; font-size:0.84rem; color:var(--grey);"></p>
+              <p id="admin-signed-name" style="margin:8px 0 0; font-size:0.84rem; color:var(--muted);"></p>
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
@@ -215,7 +215,7 @@
                 <span>إخفاء المنتج من المتجر العام (Hidden)</span>
               </label>
 
-              <button type="submit" class="btn btn-burgundy" id="admin-save-btn">
+              <button type="submit" class="btn btn-primary" id="admin-save-btn">
                 حفظ المنتج في Firestore
               </button>
             </form>
@@ -243,7 +243,7 @@
     </section>
   </main>
 
-  <script src="js/store-data.js?v=20261221b"></script>
-  <script type="module" src="js/admin.js?v=20261221b"></script>
+  <script defer src="js/store-data.js?v=20261228c"></script>
+  <script type="module" src="js/admin.js?v=20261228c"></script>
 </body>
 </html>

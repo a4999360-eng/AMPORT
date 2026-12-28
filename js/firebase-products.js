@@ -66,8 +66,29 @@ function normalizeProduct(docId, raw) {
   };
 }
 
+const CACHE_KEY = "amport_fs_products_cache_v1";
+const CACHE_TTL_MS = 60 * 1000;
+
+function applyCachedProductsIfFresh() {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.items) || Date.now() - parsed.ts > CACHE_TTL_MS) return false;
+    window.AMPORT_DATA.products = parsed.items;
+    window.AMPORT_DATA.source = "firestore-cache";
+    window.dispatchEvent(new CustomEvent("amport:products-loaded", { detail: { source: "firestore-cache", count: parsed.items.length } }));
+    window.dispatchEvent(new CustomEvent("amport:statechange"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function loadProductsFromFirestore() {
   if (!window.AMPORT_DATA) return;
+
+  applyCachedProductsIfFresh();
 
   try {
     const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -77,6 +98,7 @@ async function loadProductsFromFirestore() {
     if (snapshot.empty) {
       // Keep fallback products from js/store-data.js when Firestore has no docs yet
       window.AMPORT_DATA.source = "fallback";
+      try { sessionStorage.removeItem(CACHE_KEY); } catch {}
       return;
     }
 
@@ -90,13 +112,19 @@ async function loadProductsFromFirestore() {
 
     loaded.sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
 
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: loaded }));
+    } catch {}
+
     window.AMPORT_DATA.products = loaded;
     window.AMPORT_DATA.source = "firestore";
     window.dispatchEvent(new CustomEvent("amport:products-loaded", { detail: { source: "firestore", count: loaded.length } }));
     window.dispatchEvent(new CustomEvent("amport:statechange"));
   } catch (err) {
     // Silent fallback to js/store-data.js
-    window.AMPORT_DATA.source = "fallback";
+    if (!window.AMPORT_DATA.source) {
+      window.AMPORT_DATA.source = "fallback";
+    }
   }
 }
 

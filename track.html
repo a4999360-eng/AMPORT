@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261228c" />
 </head>
 <body>
   <header class="site-header">
@@ -38,7 +38,7 @@
       <div class="container">
         <span class="mono-kicker">ORDER LOOKUP</span>
         <h1>TRACK YOUR ORDER</h1>
-        <p style="color:var(--grey);">ادخل رقم الطلب (مثال: AMP-1001) وآخر 4 أرقام من الموبايل لعرض حالة الطلب المسجل على جهازك.</p>
+        <p style="color:var(--muted);">ادخل رقم الطلب (مثال: AMP-1001) وآخر 4 أرقام من الموبايل لعرض حالة الطلب المسجل على جهازك.</p>
       </div>
     </section>
 
@@ -54,14 +54,14 @@
               <label class="form-label">آخر 4 أرقام من الموبايل (اختياري)</label>
               <input type="text" name="last4" class="field-input" placeholder="3649" />
             </div>
-            <button type="submit" class="btn btn-burgundy">بحث عن الطلب</button>
+            <button type="submit" class="btn btn-primary">بحث عن الطلب</button>
             <div data-track-result></div>
           </form>
 
           <div class="form-card">
             <span class="mono-kicker">RECENT ORDERS ON THIS DEVICE</span>
             <div data-order-history style="display:flex; flex-direction:column; gap:10px;">
-              <p style="color:var(--grey); margin:0;">مفيش طلبات مسجلة على المتصفح ده لسه.</p>
+              <p style="color:var(--muted); margin:0;">مفيش طلبات مسجلة على المتصفح ده لسه.</p>
             </div>
           </div>
         </div>
@@ -70,10 +70,10 @@
   </main>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="js/config.js"></script>
-  <script src="js/store-data.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/main.js"></script>
+  <script defer src="js/config.js?v=20261228c"></script>
+  <script defer src="js/store-data.js?v=20261228c"></script>
+  <script defer src="js/i18n.js?v=20261228c"></script>
+  <script defer src="js/store.js?v=20261228c"></script>
+  <script defer src="js/main.js?v=20261228c"></script>
 </body>
 </html>
