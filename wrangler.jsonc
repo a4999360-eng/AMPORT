@@ -27,6 +27,11 @@
       "database_id": "154ac9d5-5539-4f61-b864-5853019ee812"
     }
   ],
+  "vars": {
+    "SITE_ORIGIN": "https://amport.a4999360.workers.dev",
+    "VAPID_PUBLIC_KEY": "BLPeic2iAC2HbrAqECqP0MOO-HBrK0qroRQ-YXwMtmsw9n6RNgSz6gBd0PI5Xe-gFEmNUpFQuauSFVc0cN2Bn4k",
+    "VAPID_SUBJECT": "mailto:support@amport.eg"
+  },
   "triggers": {
     "crons": [
       "*/5 * * * *"
