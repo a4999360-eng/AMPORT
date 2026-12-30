@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amport-pwa-v2';
+const CACHE_NAME = 'amport-pwa-v3';
 const PRECACHE_URLS = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -26,7 +26,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('/admin.html') || url.pathname.endsWith('/js/admin.js')) return;
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.endsWith('/admin.html') ||
+    url.pathname.endsWith('/js/admin.js') ||
+    url.pathname.endsWith('/dashboard.html') ||
+    url.pathname.endsWith('/js/dashboard.js')
+  ) return;
 
   // Network-first for documents/scripts/styles so updates & stock are always fresh
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
@@ -55,6 +61,48 @@ self.addEventListener('fetch', (event) => {
         return res;
       }).catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'AMPORT — سلّتك لسه مستنياك',
+    body: 'اضغط هنا عشان ترجع لسلتك فوراً وتكمّل طلبك.',
+    url: '/cart.html',
+    icon: '/assets/icons/icon-192.png',
+    badge: '/assets/icons/favicon-48x48.png'
+  };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') payload = { ...payload, ...parsed };
+    }
+  } catch {}
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon,
+      badge: payload.badge,
+      tag: 'amport-cart-reminder',
+      renotify: false,
+      data: { url: payload.url || '/cart.html' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/cart.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client && client.url.startsWith(self.location.origin)) {
+          return client.navigate(targetUrl).then((c) => (c ? c.focus() : client.focus()));
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     })
   );
 });

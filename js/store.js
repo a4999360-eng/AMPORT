@@ -148,6 +148,63 @@ window.AMPORT_STORE = (function () {
   function clearCart() {
     saveCart([]);
     localStorage.removeItem(KEYS.COUPON);
+    try { localStorage.removeItem("amport_draft_id_v1"); } catch {}
+  }
+
+  function getSessionKey() {
+    const k = "amport_session_key_v1";
+    let val = localStorage.getItem(k);
+    if (!val) {
+      val = "sess_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem(k, val);
+    }
+    return val;
+  }
+
+  function getDraftId() {
+    return localStorage.getItem("amport_draft_id_v1") || "";
+  }
+
+  function setDraftId(id) {
+    if (id) localStorage.setItem("amport_draft_id_v1", String(id));
+  }
+
+  function restoreRecoveredCart(data) {
+    if (!data || !Array.isArray(data.items) || data.items.length === 0) return false;
+    const sanitized = [];
+    data.items.forEach((it) => {
+      const prod = getProduct(it.productId);
+      const sz = String(it.size || "M");
+      if (!prod) {
+        sanitized.push({
+          productId: String(it.productId),
+          size: sz,
+          sku: String(it.sku || `${it.productId}-${sz}`),
+          qty: Math.max(1, Number(it.qty) || 1)
+        });
+        return;
+      }
+      const v = prod.variations && prod.variations[sz];
+      const maxStock = v ? Number(v.stock) : 0;
+      if (maxStock <= 0) return;
+      sanitized.push({
+        productId: prod.id,
+        size: sz,
+        sku: v.sku || `${prod.id.toUpperCase()}-${sz}`,
+        qty: Math.min(Math.max(1, Number(it.qty) || 1), maxStock)
+      });
+    });
+
+    if (sanitized.length === 0) return false;
+    if (data.currency === "USD" || data.currency === "EGP") {
+      localStorage.setItem(KEYS.CURR, data.currency);
+    }
+    if (data.couponCode) {
+      localStorage.setItem(KEYS.COUPON, String(data.couponCode).trim().toUpperCase());
+    }
+    if (data.draftId) setDraftId(data.draftId);
+    saveCart(sanitized);
+    return true;
   }
 
   // Wishlist Operations
@@ -401,6 +458,10 @@ window.AMPORT_STORE = (function () {
     getUser,
     setUser,
     logoutUser,
+    getSessionKey,
+    getDraftId,
+    setDraftId,
+    restoreRecoveredCart,
     getProduct
   };
 })();

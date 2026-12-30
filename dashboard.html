@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ORDERS &amp; RECOVERY DASHBOARD | AMPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20261228c" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-start" style="display:flex; gap:12px;">
+        <a href="index.html" class="nav-link">← المتجر</a>
+        <a href="admin.html" class="nav-link">إدارة المنتجات</a>
+      </div>
+      <div class="header-center">
+        <a href="index.html" class="brand-center-link" aria-label="AMPORT Home">
+          <span class="brand-wordmark-text">AMPORT</span>
+          <span class="brand-tagline-mini">ORDERS &amp; RECOVERY</span>
+        </a>
+      </div>
+      <div class="header-end">
+        <button type="button" id="dash-logout-btn" class="icon-btn switch-pill" hidden>خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono-kicker">PRIVATE OWNER DASHBOARD // D1 PROTECTED</span>
+        <h1>CARTS &amp; ORDERS</h1>
+        <p style="color:var(--muted); max-width:720px;">لوحة متابعة السلات المتروكة (مع زرار واتساب يدوي بلينك استرجاع مؤمّن) والطلبات المكتملة — محمية بكلمة سر على السيرفر فقط.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div id="dash-login-card" class="form-card" style="max-width:460px; margin-inline:auto;">
+          <span class="mono-kicker">SERVER PASSWORD REQUIRED</span>
+          <h2 style="margin:0;">دخول المالك</h2>
+          <p style="margin:0; font-size:0.9rem; color:var(--muted);">اكتب كلمة مرور السيرفر الخاصة بالمالك لعرض بيانات العملاء والسلات والطلبات.</p>
+          <form id="dash-login-form" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="form-group">
+              <label class="form-label" for="dash-password">كلمة المرور *</label>
+              <input id="dash-password" name="password" type="password" class="field-input" required autocomplete="current-password" placeholder="••••••••" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">دخول للوحة التحكم</button>
+          </form>
+          <div id="dash-login-err" class="notice-box" hidden style="border-color:#C92A2A; color:#C92A2A;"></div>
+        </div>
+
+        <div id="dash-workspace" hidden>
+          <div id="dash-alert" class="notice-box" hidden style="margin-bottom:18px;"></div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px;">
+            <div id="dash-stats" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+            <button type="button" id="dash-refresh-btn" class="btn btn-outline btn-sm">تحديث البيانات</button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:28px;">
+            <div>
+              <span class="mono-kicker">01 // ABANDONED CARTS (OPT-IN ONLY)</span>
+              <h2 style="margin:4px 0 14px;">السلات المتروكة</h2>
+              <div id="dash-carts-list" class="admin-list"></div>
+            </div>
+
+            <div>
+              <span class="mono-kicker">02 // SAVED ORDERS (CLOUDFLARE D1)</span>
+              <h2 style="margin:4px 0 14px;">الطلبات</h2>
+              <div id="dash-orders-list" class="admin-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="js/dashboard.js?v=20261230a"></script>
+</body>
+</html>

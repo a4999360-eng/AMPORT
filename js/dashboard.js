@@ -1,0 +1,261 @@
+// AMPORT Server-Protected Owner Orders & Abandoned Carts Dashboard
+(function () {
+  const loginCard = document.getElementById("dash-login-card");
+  const loginForm = document.getElementById("dash-login-form");
+  const loginErr = document.getElementById("dash-login-err");
+  const workspace = document.getElementById("dash-workspace");
+  const logoutBtn = document.getElementById("dash-logout-btn");
+  const refreshBtn = document.getElementById("dash-refresh-btn");
+  const alertBox = document.getElementById("dash-alert");
+  const statsEl = document.getElementById("dash-stats");
+  const cartsEl = document.getElementById("dash-carts-list");
+  const ordersEl = document.getElementById("dash-orders-list");
+
+  const STATUS_LABELS = {
+    pending: "في انتظار ساعة التذكير",
+    reminded: "تم إرسال إشعار Push",
+    recovered: "فتح لينك الاسترجاع",
+    completed: "اكتمل الطلب (ملغي التذكير)",
+    expired: "منتهي الصلاحية"
+  };
+
+  function showAlert(msg, isErr = false) {
+    alertBox.hidden = false;
+    alertBox.textContent = msg;
+    alertBox.style.borderColor = isErr ? "#C92A2A" : "var(--black)";
+  }
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function fmtTime(ms) {
+    if (!ms) return "-";
+    return new Date(Number(ms)).toLocaleString("ar-EG", {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function renderDashboard(data) {
+    const carts = data.carts || [];
+    const orders = data.orders || [];
+
+    const pendingCount = carts.filter((c) => c.status === "pending").length;
+    const remindedCount = carts.filter((c) => c.status === "reminded" || c.status === "recovered").length;
+
+    statsEl.innerHTML = `
+      <span class="notice-box" style="margin:0;">إجمالي الطلبات: <strong>${orders.length}</strong></span>
+      <span class="notice-box" style="margin:0;">سلات في الانتظار: <strong>${pendingCount}</strong></span>
+      <span class="notice-box" style="margin:0;">تم تذكيرهم/استرجاعهم: <strong>${remindedCount}</strong></span>
+    `;
+
+    if (carts.length === 0) {
+      cartsEl.innerHTML = `<div class="doc-card" style="text-align:center;">لا توجد سلات متروكة مسجلة حتى الآن.</div>`;
+    } else {
+      cartsEl.innerHTML = carts
+        .map((c) => {
+          const itemsText = (c.items || [])
+            .map((it) => `${esc(it.productId)} (${esc(it.size)}) × ${Number(it.qty)}`)
+            .join(" · ");
+          const minsLeft = Math.max(0, Math.round((Number(c.remindAt) - Date.now()) / 60000));
+          const totalDisp = c.currency === "USD" ? `$${c.totalUsd} USD` : `${c.totalEgp} EGP`;
+          return `
+            <article class="admin-item-card">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:flex-start;">
+                <div>
+                  <strong style="font-size:1.05rem;">${esc(c.customerName)}</strong>
+                  <span style="margin-inline-start:10px; direction:ltr; display:inline-block; color:var(--muted);">${esc(c.customerPhone)}</span>
+                  <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">
+                    ${itemsText} — <strong>${esc(totalDisp)}</strong>
+                    ${c.couponCode ? ` · كوبون: ${esc(c.couponCode)}` : ""}
+                  </div>
+                  <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
+                    الحالة: <strong>${esc(STATUS_LABELS[c.status] || c.status)}</strong>
+                    · إشعار Push: <strong>${c.hasPush ? "مفعّل ✓" : "غير مفعّل"}</strong>
+                    ${c.status === "pending" ? ` · متبقي للتذكير التلقائي: ~${minsLeft} دقيقة` : ""}
+                    · آخر تحديث: ${esc(fmtTime(c.updatedAt))}
+                  </div>
+                </div>
+                <div class="admin-actions-row">
+                  <a href="${esc(c.whatsappUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                    واتساب يدوي
+                  </a>
+                  <button type="button" class="btn btn-outline btn-sm" data-copy-link="${esc(c.recoverUrl)}">
+                    نسخ رابط الاسترجاع
+                  </button>
+                  ${
+                    c.status === "pending" && c.hasPush
+                      ? `<button type="button" class="btn btn-outline btn-sm" data-send-push="${esc(c.id)}">إرسال Push الآن (اختبار)</button>`
+                      : ""
+                  }
+                  ${
+                    c.status !== "completed"
+                      ? `<button type="button" class="btn btn-outline btn-sm" data-mark-cart="${esc(c.id)}">تم التأكيد</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      cartsEl.querySelectorAll("[data-copy-link]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const link = btn.getAttribute("data-copy-link");
+          try {
+            await navigator.clipboard.writeText(link);
+            showAlert("تم نسخ رابط استرجاع السلة الخاص بنجاح.");
+          } catch {
+            showAlert(link);
+          }
+        });
+      });
+
+      cartsEl.querySelectorAll("[data-mark-cart]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-mark-cart");
+          const res = await fetch("/api/admin/carts/mark", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, status: "completed" })
+          });
+          if (res.ok) {
+            showAlert("تم تحديث حالة السلة إلى مكتملة وإلغاء التذكير.");
+            loadDashboard();
+          }
+        });
+      });
+
+      cartsEl.querySelectorAll("[data-send-push]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-send-push");
+          const res = await fetch("/api/admin/carts/send-push", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id })
+          });
+          const d = await res.json().catch(() => ({}));
+          if (res.ok && d.ok) {
+            showAlert("تم إرسال إشعار Web Push لهذا العميل بنجاح (مرة واحدة فقط).");
+          } else {
+            showAlert(d.error || "تعذّر إرسال Push (تأكد من تفعيل الإشعار وHTTPS عند النشر).", true);
+          }
+          loadDashboard();
+        });
+      });
+    }
+
+    if (orders.length === 0) {
+      ordersEl.innerHTML = `<div class="doc-card" style="text-align:center;">لا توجد طلبات مسجلة حتى الآن.</div>`;
+    } else {
+      const statuses = ["New", "Confirmed", "Processing", "Shipped", "Completed", "Cancelled", "Returned"];
+      ordersEl.innerHTML = orders
+        .map((o) => {
+          const itemsLine = (o.items || [])
+            .map((it) => `${esc(it.nameAr || it.productId)} (${esc(it.size)}) × ${Number(it.qty)}`)
+            .join(" · ");
+          return `
+            <article class="admin-item-card">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:flex-start;">
+                <div>
+                  <strong style="font-size:1.05rem;">${esc(o.id)} — ${esc(o.customerName)}</strong>
+                  <span style="margin-inline-start:8px; direction:ltr; display:inline-block; color:var(--muted);">${esc(o.customerPhone)}</span>
+                  <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">
+                    ${esc(o.govAr)} — ${esc(o.city)} — ${esc(o.address)}
+                  </div>
+                  <div style="font-size:0.84rem; margin-top:4px;">
+                    ${itemsLine} · <strong>${esc(o.totalDisplay)}</strong> · الدفع: ${esc(o.paymentMethod)}
+                  </div>
+                  <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">${esc(fmtTime(o.createdAt))}</div>
+                </div>
+                <div>
+                  <select class="field-select" data-order-status="${esc(o.id)}" style="min-width:160px;">
+                    ${statuses
+                      .map((st) => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`)
+                      .join("")}
+                  </select>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      ordersEl.querySelectorAll("[data-order-status]").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const id = sel.getAttribute("data-order-status");
+          const status = sel.value;
+          const res = await fetch("/api/admin/orders/status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, status })
+          });
+          if (res.ok) showAlert(`تم تحديث حالة الطلب ${id} إلى ${status}.`);
+        });
+      });
+    }
+  }
+
+  async function loadDashboard() {
+    try {
+      const res = await fetch("/api/admin/dashboard");
+      if (res.status === 401) {
+        loginCard.hidden = false;
+        workspace.hidden = true;
+        logoutBtn.hidden = true;
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        loginCard.hidden = true;
+        workspace.hidden = false;
+        logoutBtn.hidden = false;
+        renderDashboard(data);
+      }
+    } catch {
+      showAlert("تعذّر الاتصال بالسيرفر.", true);
+    }
+  }
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginErr.hidden = true;
+    const password = loginForm.elements.password.value;
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        loginForm.reset();
+        await loadDashboard();
+      } else {
+        loginErr.hidden = false;
+        loginErr.textContent = data.error || "كلمة المرور غير صحيحة";
+      }
+    } catch {
+      loginErr.hidden = false;
+      loginErr.textContent = "تعذّر الاتصال بالسيرفر.";
+    }
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+    loadDashboard();
+  });
+
+  refreshBtn.addEventListener("click", loadDashboard);
+
+  loadDashboard();
+})();

@@ -726,6 +726,42 @@
     const root = document.querySelector("[data-cart-page]");
     if (!root) return;
 
+    const banner = root.querySelector("[data-cart-recovery-banner]");
+    const params = new URLSearchParams(window.location.search);
+    const recoverToken = params.get("recover");
+
+    if (recoverToken) {
+      try {
+        window.history.replaceState({}, "", window.location.pathname);
+      } catch {}
+
+      fetch(`/api/abandoned-carts/recover?token=${encodeURIComponent(recoverToken)}`)
+        .then((r) => r.json().then((d) => ({ ok: r.ok, status: r.status, data: d })))
+        .then((res) => {
+          const ar = isAr();
+          if (res.ok && res.data && res.data.ok) {
+            const restored = S.restoreRecoveredCart(res.data);
+            if (banner) {
+              banner.hidden = false;
+              banner.textContent = restored
+                ? (ar
+                    ? "تم استرجاع سلّتك المحفوظة بنجاح! راجع المقاسات والكمية وأكمل طلبك الآن."
+                    : "Your saved cart has been restored! Review your items and complete checkout.")
+                : (ar
+                    ? "بعض القطع لم تعد متوفرة في المخزون حالياً."
+                    : "Saved items are currently out of stock.");
+            }
+          } else if (banner) {
+            banner.hidden = false;
+            banner.textContent =
+              res.status === 409
+                ? (ar ? "تم إكمال هذا الطلب بالفعل." : "This order has already been completed.")
+                : (ar ? "انتهت صلاحية رابط الاسترجاع أو الرابط غير صالح." : "This recovery link is invalid or expired.");
+          }
+        })
+        .catch(() => {});
+    }
+
     function render() {
       const totals = S.calculateTotals();
       const itemsBox = root.querySelector("[data-cart-page-items]");
@@ -851,6 +887,7 @@
     }
 
     function renderSummary() {
+      const ar = isAr();
       const totals = S.calculateTotals(govSelect.value);
       const listEl = document.querySelector("[data-co-items]");
       const subEl = document.querySelector("[data-co-sub]");
@@ -965,6 +1002,8 @@
       const orderId = "AMP-" + String(Math.floor(1000 + Math.random() * 9000));
       const order = {
         id: orderId,
+        draftId: S.getDraftId(),
+        sessionKey: S.getSessionKey(),
         createdAt: new Date().toISOString(),
         status: "New",
         source: "Website",
@@ -992,11 +1031,20 @@
         paymentMethod: payMethod,
         paymentLabel: payLabels[payMethod] || payMethod,
         couponCode: totals.couponCode,
+        subtotalFormatted: S.formatUnitFromCurr(totals.subtotal),
         discountFormatted: S.formatUnitFromCurr(totals.discount),
         shippingFormatted: S.formatUnitFromCurr(totals.shipping),
         eta: totals.govObj.etaAr,
         totalFormatted: S.formatUnitFromCurr(totals.total)
       };
+
+      orderSubmitted = true;
+      fetch("/api/orders", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      }).catch(() => {});
 
       S.saveOrder(order);
       const waUrl = S.buildOrderWhatsAppUrl(order);
@@ -1046,6 +1094,148 @@
     renderSummary();
     updatePayHint("cod");
     prefillCheckoutFromUser();
+
+    // Abandoned Cart Opt-In Consent + Web Push Subscription + Draft Sync
+    const recoveryCheck = form.querySelector("[name='cartRecoveryConsent']");
+    const pushBtn = form.querySelector("[data-push-enable-btn]");
+    const pushStatus = form.querySelector("[data-push-status]");
+    const nameInput = form.querySelector("[name='name']");
+    const phoneInput = form.querySelector("[name='phone']");
+    let orderSubmitted = false;
+    let cachedPushSubId = localStorage.getItem("amport_push_sub_id_v1") || "";
+    let draftTimer = null;
+
+    function b64UrlToUint8(b64) {
+      const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+      const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      const arr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      return arr;
+    }
+
+    async function subscribeWebPush(askPermission) {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        if (pushStatus) pushStatus.textContent = isAr() ? "المتصفح لا يدعم إشعارات Push — الحفظ متاح والتذكير عبر واتساب متاح من الإدارة." : "Browser does not support Web Push — cart is still saved with consent.";
+        return cachedPushSubId;
+      }
+
+      if (Notification.permission === "denied") {
+        if (pushStatus) pushStatus.textContent = isAr() ? "الإشعارات محجوبة من المتصفح — تم حفظ الموافقة على السلة فقط." : "Notifications blocked in browser — cart saved with consent.";
+        if (pushBtn) pushBtn.hidden = true;
+        return "";
+      }
+
+      if (Notification.permission === "default") {
+        if (!askPermission) {
+          if (pushBtn) pushBtn.hidden = false;
+          if (pushStatus) pushStatus.textContent = isAr() ? "اضغط لتفعيل إشعار التذكير بعد ساعة." : "Click to enable 1-hour reminder notification.";
+          return cachedPushSubId;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          if (pushStatus) pushStatus.textContent = isAr() ? "لم يتم تفعيل الإشعار — يمكنك تفعيله من الزر." : "Notification not enabled.";
+          if (pushBtn) pushBtn.hidden = false;
+          return "";
+        }
+      }
+
+      try {
+        const keyRes = await fetch("/api/push/public-key").then((r) => r.json());
+        if (!keyRes || !keyRes.ok || !keyRes.publicKey) {
+          return cachedPushSubId;
+        }
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: b64UrlToUint8(keyRes.publicKey)
+          });
+        }
+        const subRes = await fetch("/api/push/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subscription: sub.toJSON() })
+        }).then((r) => r.json());
+
+        if (subRes && subRes.ok && subRes.subId) {
+          cachedPushSubId = subRes.subId;
+          localStorage.setItem("amport_push_sub_id_v1", cachedPushSubId);
+          if (pushBtn) pushBtn.hidden = true;
+          if (pushStatus) pushStatus.textContent = isAr() ? "✓ تم تفعيل إشعار التذكير بعد ساعة بنجاح" : "✓ 1-hour reminder notification enabled";
+        }
+      } catch {
+        if (pushStatus) pushStatus.textContent = isAr() ? "تم حفظ موافقتك على السلة (إشعار المتصفح يتفعل على HTTPS)." : "Cart consent saved (Web Push requires HTTPS).";
+      }
+      return cachedPushSubId;
+    }
+
+    function syncAbandonedDraft(keepalive = false) {
+      if (orderSubmitted || !recoveryCheck || !recoveryCheck.checked) return;
+      const items = S.getCart();
+      if (!items.length) return;
+      const nm = nameInput ? nameInput.value.trim() : "";
+      const ph = phoneInput ? phoneInput.value.trim() : "";
+      const egPhoneRegex = /^(\+?20)?0?1[0125][0-9]{8}$/;
+      if (nm.length < 2 || !egPhoneRegex.test(ph.replace(/[\s-]/g, ""))) return;
+
+      const totals = S.calculateTotals(govSelect ? govSelect.value : "FYM");
+      const curr = S.getCurrency();
+      const payload = {
+        consent: true,
+        sessionKey: S.getSessionKey(),
+        name: nm,
+        phone: ph,
+        items,
+        couponCode: totals.couponCode || "",
+        currency: curr,
+        totalEgp: curr === "EGP" ? totals.total : Math.round(totals.total * 40),
+        totalUsd: curr === "USD" ? totals.total : Math.round(totals.total / 40),
+        pushSubId: cachedPushSubId || null
+      };
+
+      fetch("/api/abandoned-carts", {
+        method: "POST",
+        keepalive,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then((r) => r.json())
+        .then((res) => {
+          if (res && res.ok && res.draftId) S.setDraftId(res.draftId);
+        })
+        .catch(() => {});
+    }
+
+    function scheduleDraftSync() {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => syncAbandonedDraft(false), 750);
+    }
+
+    if (recoveryCheck) {
+      recoveryCheck.addEventListener("change", async () => {
+        if (recoveryCheck.checked) {
+          await subscribeWebPush(true);
+          syncAbandonedDraft(false);
+        } else {
+          if (pushBtn) pushBtn.hidden = true;
+          if (pushStatus) pushStatus.textContent = "";
+        }
+      });
+    }
+    if (pushBtn) {
+      pushBtn.addEventListener("click", async () => {
+        await subscribeWebPush(true);
+        syncAbandonedDraft(false);
+      });
+    }
+    if (nameInput) nameInput.addEventListener("input", scheduleDraftSync);
+    if (phoneInput) phoneInput.addEventListener("input", scheduleDraftSync);
+    if (phoneInput) phoneInput.addEventListener("blur", () => syncAbandonedDraft(false));
+    window.addEventListener("pagehide", () => syncAbandonedDraft(true));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") syncAbandonedDraft(true);
+    });
   }
 
   function prefillCheckoutFromUser() {
@@ -1939,19 +2129,141 @@
   }
 
   // --------------------------------------------------------------------------
-  // 11. Editorial Winter Snow Canvas (Lightweight, Multi-Depth, Monochrome)
+  // 11. Editorial Winter Snow Canvas (All Pages, Rich Contrast on White & Dark)
   // --------------------------------------------------------------------------
   function initWinterSnow() {
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return;
 
+    // Ensure every public storefront page gets the full-viewport ambient snowfall
+    if (!document.querySelector("canvas[data-snow-layer='ambient']")) {
+      const ambientCanvas = document.createElement("canvas");
+      ambientCanvas.className = "snow-canvas snow-canvas--ambient";
+      ambientCanvas.setAttribute("data-snow-layer", "ambient");
+      ambientCanvas.setAttribute("aria-hidden", "true");
+      document.body.prepend(ambientCanvas);
+    }
+
     const canvases = document.querySelectorAll("canvas[data-snow-layer]");
     if (canvases.length === 0) return;
+
+    // Pre-render lightweight snow sprites once (soft frost orbs + delicate 6-arm snow crystals)
+    function makeOrbSprite(kind) {
+      const c = document.createElement("canvas");
+      c.width = 32;
+      c.height = 32;
+      const g = c.getContext("2d");
+      if (!g) return c;
+      const cx = 16;
+      const cy = 16;
+
+      if (kind === "ambient") {
+        const grad = g.createRadialGradient(cx, cy, 0.5, cx, cy, 13.5);
+        grad.addColorStop(0.0, "rgba(130, 140, 154, 0.95)");
+        grad.addColorStop(0.45, "rgba(155, 164, 176, 0.85)");
+        grad.addColorStop(0.76, "rgba(175, 184, 196, 0.38)");
+        grad.addColorStop(1.0, "rgba(175, 184, 196, 0)");
+        g.fillStyle = grad;
+      } else {
+        const grad = g.createRadialGradient(cx, cy, 0.5, cx, cy, 13.5);
+        grad.addColorStop(0.0, "rgba(255, 255, 255, 0.98)");
+        grad.addColorStop(0.42, "rgba(255, 255, 255, 0.82)");
+        grad.addColorStop(0.75, "rgba(255, 255, 255, 0.28)");
+        grad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+        g.fillStyle = grad;
+      }
+      g.beginPath();
+      g.arc(cx, cy, 13.5, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+
+    function makeCrystalSprite(kind, variant) {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext("2d");
+      if (!g) return c;
+
+      const strokeCol = kind === "ambient" ? "rgba(116, 126, 140, 0.95)" : "rgba(255, 255, 255, 0.96)";
+      const glowCol = kind === "ambient" ? "rgba(155, 165, 180, 0.32)" : "rgba(255, 255, 255, 0.35)";
+
+      g.translate(32, 32);
+      g.lineCap = "round";
+      g.lineJoin = "round";
+
+      // Subtle icy softness underneath the crystal arms
+      const halo = g.createRadialGradient(0, 0, 1, 0, 0, 26);
+      halo.addColorStop(0, glowCol);
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = halo;
+      g.beginPath();
+      g.arc(0, 0, 26, 0, Math.PI * 2);
+      g.fill();
+
+      g.strokeStyle = strokeCol;
+
+      for (let arm = 0; arm < 6; arm++) {
+        g.save();
+        g.rotate((arm * Math.PI) / 3);
+
+        // Main 6-point spine
+        g.lineWidth = variant === 0 ? 2.4 : 2.1;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -24);
+        g.stroke();
+
+        // Outer delicate chevron branches
+        g.lineWidth = 1.9;
+        g.beginPath();
+        g.moveTo(0, -14);
+        g.lineTo(-6.2, -19.5);
+        g.moveTo(0, -14);
+        g.lineTo(6.2, -19.5);
+
+        if (variant === 0) {
+          // Inner secondary crystal branches for detailed snowflake variety
+          g.moveTo(0, -7.5);
+          g.lineTo(-4.2, -11.5);
+          g.moveTo(0, -7.5);
+          g.lineTo(4.2, -11.5);
+        } else {
+          // Diamond-like small side ticks near tip
+          g.moveTo(0, -19.5);
+          g.lineTo(-3.2, -22.5);
+          g.moveTo(0, -19.5);
+          g.lineTo(3.2, -22.5);
+        }
+        g.stroke();
+        g.restore();
+      }
+
+      // Tiny crisp center star core
+      g.fillStyle = strokeCol;
+      g.beginPath();
+      g.arc(0, 0, 2.2, 0, Math.PI * 2);
+      g.fill();
+
+      return c;
+    }
+
+    const sprites = {
+      ambient: {
+        orb: makeOrbSprite("ambient"),
+        crystals: [makeCrystalSprite("ambient", 0), makeCrystalSprite("ambient", 1)]
+      },
+      dark: {
+        orb: makeOrbSprite("dark"),
+        crystals: [makeCrystalSprite("dark", 0), makeCrystalSprite("dark", 1)]
+      }
+    };
 
     const systems = [];
 
     canvases.forEach((canvas) => {
       const mode = canvas.getAttribute("data-snow-layer");
+      const themeSprites = mode === "ambient" ? sprites.ambient : sprites.dark;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
@@ -1989,25 +2301,38 @@
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const density = mode === "ambient" ? 24 : Math.min(58, Math.max(24, Math.floor((width * height) / 21000)));
-        if (flakes.length === 0 || Math.abs(flakes.length - density) > 12) {
+        const density =
+          mode === "ambient"
+            ? Math.min(54, Math.max(26, Math.floor((width * height) / 26000)))
+            : Math.min(48, Math.max(22, Math.floor((width * height) / 28000)));
+        if (flakes.length === 0 || Math.abs(flakes.length - density) > 8) {
           flakes = Array.from({ length: density }, () => createFlake(true));
         }
       }
 
       function createFlake(randomY) {
         const depth = Math.random(); // 0 = far/small/slow, 1 = near/larger/faster
-        const radius = mode === "ambient" ? 0.9 + depth * 1.5 : 0.8 + depth * 2.1;
+        const compact = (width || window.innerWidth) < 640;
+        const isCrystal = Math.random() < 0.56; // Mix of real 6-arm snowflake stars and soft frosted orbs
+        const crystalIdx = Math.random() < 0.55 ? 0 : 1;
+        const size = isCrystal
+          ? (compact ? 9 + depth * 8 : 10 + depth * 11)
+          : (compact ? 3.5 + depth * 4.5 : 4 + depth * 5.5);
+
         return {
           x: Math.random() * (width || window.innerWidth),
-          y: randomY ? Math.random() * (height || window.innerHeight) : -8,
-          r: radius,
-          vy: (mode === "ambient" ? 0.42 : 0.52) + depth * 1.0,
+          y: randomY ? Math.random() * (height || window.innerHeight) : -18,
+          isCrystal,
+          sprite: isCrystal ? themeSprites.crystals[crystalIdx] : themeSprites.orb,
+          size,
+          vy: (mode === "ambient" ? 0.45 : 0.5) + depth * 0.92,
           vx: (Math.random() - 0.5) * 0.24,
-          swayAmp: 0.25 + depth * 0.5,
+          swayAmp: 0.28 + depth * 0.58,
           swayPhase: Math.random() * Math.PI * 2,
-          swaySpeed: 0.012 + Math.random() * 0.015,
-          alpha: mode === "ambient" ? 0.11 + depth * 0.14 : 0.22 + depth * 0.56
+          swaySpeed: 0.01 + Math.random() * 0.014,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: isCrystal ? (Math.random() - 0.5) * 0.018 : 0,
+          alpha: mode === "ambient" ? 0.36 + depth * 0.42 : 0.34 + depth * 0.54
         };
       }
 
@@ -2020,22 +2345,27 @@
           f.swayPhase += f.swaySpeed;
           f.y += f.vy;
           f.x += f.vx + Math.sin(f.swayPhase) * f.swayAmp;
+          if (f.rotSpeed) f.rot += f.rotSpeed;
 
-          if (f.y > height + 8) {
+          if (f.y > height + 18) {
             flakes[i] = createFlake(false);
             continue;
           }
-          if (f.x > width + 8) f.x = -6;
-          else if (f.x < -8) f.x = width + 6;
+          if (f.x > width + 18) f.x = -14;
+          else if (f.x < -18) f.x = width + 14;
 
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle =
-            mode === "ambient"
-              ? `rgba(115, 120, 130, ${f.alpha})`
-              : `rgba(255, 255, 255, ${f.alpha})`;
-          ctx.fill();
+          ctx.globalAlpha = f.alpha;
+          if (f.isCrystal) {
+            ctx.save();
+            ctx.translate(f.x, f.y);
+            ctx.rotate(f.rot);
+            ctx.drawImage(f.sprite, -f.size * 0.5, -f.size * 0.5, f.size, f.size);
+            ctx.restore();
+          } else {
+            ctx.drawImage(f.sprite, f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
+          }
         }
+        ctx.globalAlpha = 1;
       }
 
       resize();

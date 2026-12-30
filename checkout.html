@@ -134,6 +134,20 @@
               <input type="checkbox" name="consent" required />
               <span>أوافق على <a href="returns.html" style="text-decoration:underline;">سياسة الاستبدال والاسترجاع (14 يوم)</a> و<a href="privacy.html" style="text-decoration:underline;">الخصوصية</a> و<a href="terms.html" style="text-decoration:underline;">الشروط</a>.</span>
             </label>
+
+            <div class="notice-box" style="display:flex; flex-direction:column; gap:8px; border:1px solid var(--line); background:var(--surface);">
+              <label style="display:flex; align-items:flex-start; gap:10px; font-size:0.85rem; cursor:pointer;">
+                <input type="checkbox" name="cartRecoveryConsent" style="margin-top:4px;" />
+                <span>
+                  <strong>حفظ السلة والتذكير بعد ساعة (اختياري):</strong>
+                  أوافق على حفظ سلتي والاسم والموبايل مؤقتاً، وإرسال <strong>إشعار واحد</strong> (Web Push) إذا لم أُكمل الطلب خلال ساعة — ويُلغى تلقائياً عند تأكيد الطلب.
+                </span>
+              </label>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                <button type="button" class="btn btn-outline btn-sm" data-push-enable-btn hidden>تفعيل إشعار التذكير المجاني</button>
+                <span data-push-status style="font-size:0.8rem; color:var(--muted);"></span>
+              </div>
+            </div>
           </div>
 
           <aside class="form-card">
