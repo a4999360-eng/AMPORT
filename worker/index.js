@@ -355,6 +355,9 @@ export default {
     if (
       path.startsWith("/worker/") ||
       path === "/worker" ||
+      path.startsWith("/.git") ||
+      path.startsWith("/.wrangler") ||
+      path.startsWith("/.github") ||
       path === "/wrangler.jsonc" ||
       path === "/schema.sql" ||
       path === "/firestore.rules" ||
