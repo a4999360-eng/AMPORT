@@ -3,6 +3,7 @@
 //   ADMIN_PASSWORD, CART_RECOVERY_SECRET, ADMIN_SESSION_SECRET,
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT
 
+const THIRTY_MIN_MS = 30 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const ADMIN_COOKIE = "amp_admin_sess";
@@ -284,9 +285,9 @@ function buildManualWhatsAppUrl(phoneE164, customerName, recoverUrl) {
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 
-let ownerTableReady = false;
+let schemaReady = false;
 async function ensureOwnerPushTable(env) {
-  if (ownerTableReady) return;
+  if (schemaReady) return;
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS owner_push_subscriptions (
        id TEXT PRIMARY KEY,
@@ -299,7 +300,16 @@ async function ensureOwnerPushTable(env) {
        updated_at INTEGER NOT NULL
      )`
   ).run();
-  ownerTableReady = true;
+
+  try {
+    const info = await env.DB.prepare("PRAGMA table_info(abandoned_carts)").all();
+    const cols = (info && info.results) || [];
+    if (!cols.some((c) => c.name === "owner_alerted_at")) {
+      await env.DB.prepare("ALTER TABLE abandoned_carts ADD COLUMN owner_alerted_at INTEGER").run();
+    }
+  } catch {}
+
+  schemaReady = true;
 }
 
 async function notifyOwnerAll(env, originBase, alertObj) {
@@ -353,6 +363,48 @@ async function notifyOwnerAll(env, originBase, alertObj) {
   }
 
   await Promise.allSettled(tasks);
+}
+
+async function processDueOwnerCartAlerts(env, originBase) {
+  await ensureOwnerPushTable(env);
+  const now = Date.now();
+  const cutoff = now - THIRTY_MIN_MS;
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM abandoned_carts
+     WHERE status = 'pending'
+       AND consent_given = 1
+       AND owner_alerted_at IS NULL
+       AND updated_at <= ?
+     ORDER BY updated_at ASC
+     LIMIT 25`
+  )
+    .bind(cutoff)
+    .all();
+
+  let alertedCount = 0;
+  for (const row of results || []) {
+    const claim = await env.DB.prepare(
+      `UPDATE abandoned_carts
+       SET owner_alerted_at = ?
+       WHERE id = ? AND status = 'pending' AND owner_alerted_at IS NULL`
+    )
+      .bind(now, row.id)
+      .run();
+
+    if (!claim.meta || claim.meta.changes !== 1) continue;
+
+    const totalStr = row.currency === "USD" ? `$${row.total_usd} USD` : `${row.total_egp} EGP`;
+    try {
+      await notifyOwnerAll(env, originBase, {
+        type: "abandoned_cart",
+        tag: `amport-cart-${row.id}`,
+        title: `AMPORT — سلة متروكة منذ 30 دقيقة (${row.customer_name})`,
+        body: `العميل ${row.customer_name} (${row.customer_phone}) ساب سلته بقيمة ${totalStr} ولم يكمل الطلب خلال 30 دقيقة.`
+      });
+      alertedCount += 1;
+    } catch {}
+  }
+  return alertedCount;
 }
 
 async function processDueCartReminders(env, originBase) {
@@ -590,18 +642,9 @@ export default {
               now
             )
             .run();
-
-          const totalStr = currency === "USD" ? `$${totalUsd} USD` : `${totalEgp} EGP`;
-          const alertWork = notifyOwnerAll(env, url.origin, {
-            type: "abandoned_cart",
-            tag: `amport-cart-${draftId}`,
-            title: `AMPORT — سلة جديدة قيد الانتظار (${customerName})`,
-            body: `العميل ${customerName} (${phoneE164}) سجل بياناته بسلة قيمتها ${totalStr} ولسه ما أكدش الطلب.`
-          });
-          if (ctx && ctx.waitUntil) ctx.waitUntil(alertWork);
-          else await alertWork;
         }
 
+        // Wait 30 minutes of inactivity before alerting owner or listing in dashboard
         return json({ ok: true, draftId });
       }
 
@@ -768,9 +811,15 @@ export default {
 
         if (path === "/api/admin/dashboard" && request.method === "GET") {
           await ensureOwnerPushTable(env);
+          const cutoff = Date.now() - THIRTY_MIN_MS;
           const cartsRes = await env.DB.prepare(
-            "SELECT * FROM abandoned_carts ORDER BY updated_at DESC LIMIT 100"
-          ).all();
+            `SELECT * FROM abandoned_carts
+             WHERE (status IN ('reminded', 'recovered'))
+                OR (status = 'pending' AND updated_at <= ?)
+             ORDER BY updated_at DESC LIMIT 100`
+          )
+            .bind(cutoff)
+            .all();
           const ordersRes = await env.DB.prepare(
             "SELECT * FROM orders ORDER BY created_at DESC LIMIT 100"
           ).all();
@@ -975,6 +1024,11 @@ export default {
 
   async scheduled(event, env, ctx) {
     const origin = env.SITE_ORIGIN || "";
-    ctx.waitUntil(processDueCartReminders(env, origin));
+    ctx.waitUntil(
+      Promise.all([
+        processDueOwnerCartAlerts(env, origin),
+        processDueCartReminders(env, origin)
+      ])
+    );
   }
 };

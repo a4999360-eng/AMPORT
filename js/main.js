@@ -1179,6 +1179,13 @@
       const egPhoneRegex = /^(\+?20)?0?1[0125][0-9]{8}$/;
       if (nm.length < 2 || !egPhoneRegex.test(ph.replace(/[\s-]/g, ""))) return;
 
+      try {
+        sessionStorage.setItem(
+          "amport_draft_consent_v1",
+          JSON.stringify({ name: nm, phone: ph, consent: true })
+        );
+      } catch {}
+
       const totals = S.calculateTotals(govSelect ? govSelect.value : "FYM");
       const curr = S.getCurrency();
       const payload = {
@@ -1218,6 +1225,7 @@
           await subscribeWebPush(true);
           syncAbandonedDraft(false);
         } else {
+          try { sessionStorage.removeItem("amport_draft_consent_v1"); } catch {}
           if (pushBtn) pushBtn.hidden = true;
           if (pushStatus) pushStatus.textContent = "";
         }
@@ -2401,7 +2409,44 @@
     renderCartDrawer();
     renderHomeProducts();
     renderAuthSlots();
+    if (typeof syncSessionDraftIfConsented === "function") {
+      syncSessionDraftIfConsented();
+    }
   });
+
+  let globalDraftTimer = null;
+  function syncSessionDraftIfConsented() {
+    if (document.querySelector("[data-checkout-form]")) return;
+    try {
+      const raw = sessionStorage.getItem("amport_draft_consent_v1");
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.consent || !saved.name || !saved.phone) return;
+      const items = S.getCart();
+      if (!items.length) return;
+      clearTimeout(globalDraftTimer);
+      globalDraftTimer = setTimeout(() => {
+        const totals = S.calculateTotals("FYM");
+        const curr = S.getCurrency();
+        fetch("/api/abandoned-carts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            consent: true,
+            sessionKey: S.getSessionKey(),
+            name: saved.name,
+            phone: saved.phone,
+            items,
+            couponCode: totals.couponCode || "",
+            currency: curr,
+            totalEgp: curr === "EGP" ? totals.total : Math.round(totals.total * 40),
+            totalUsd: curr === "USD" ? totals.total : Math.round(totals.total / 40),
+            pushSubId: localStorage.getItem("amport_push_sub_id_v1") || null
+          })
+        }).catch(() => {});
+      }, 650);
+    } catch {}
+  }
 
   initEnterCurtain();
   initGlobalUI();

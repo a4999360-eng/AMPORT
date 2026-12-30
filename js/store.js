@@ -148,7 +148,10 @@ window.AMPORT_STORE = (function () {
   function clearCart() {
     saveCart([]);
     localStorage.removeItem(KEYS.COUPON);
-    try { localStorage.removeItem("amport_draft_id_v1"); } catch {}
+    try {
+      localStorage.removeItem("amport_draft_id_v1");
+      sessionStorage.removeItem("amport_draft_consent_v1");
+    } catch {}
   }
 
   function getSessionKey() {

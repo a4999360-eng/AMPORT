@@ -121,7 +121,9 @@
     `;
 
     if (carts.length === 0) {
-      cartsEl.innerHTML = `<div class="doc-card" style="text-align:center;">لا توجد سلات متروكة مسجلة حتى الآن.</div>`;
+      cartsEl.innerHTML = `<div class="doc-card" style="text-align:center;">
+        لا توجد سلات متروكة حاليًا — أي عميل يترك سلته بدون تأكيد يظهر هنا ويصلك تنبيه تلقائيًا بعد <strong>30 دقيقة</strong> من مغادرته.
+      </div>`;
     } else {
       cartsEl.innerHTML = carts
         .map((c) => {

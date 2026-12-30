@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS abandoned_carts (
   push_sub_id TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
   remind_at INTEGER NOT NULL,
+  owner_alerted_at INTEGER,
   reminded_at INTEGER,
   completed_at INTEGER,
   expires_at INTEGER NOT NULL,
