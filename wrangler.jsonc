@@ -2,11 +2,6 @@
   "name": "amport",
   "main": "worker/index.js",
   "compatibility_date": "2026-01-01",
-  "vars": {
-    "VAPID_PUBLIC_KEY": "BLPeic2iAC2HbrAqECqP0MOO-HBrK0qroRQ-YXwMtmsw9n6RNgSz6gBd0PI5Xe-gFEmNUpFQuauSFVc0cN2Bn4k",
-    "VAPID_SUBJECT": "mailto:support@amport.eg",
-    "SITE_ORIGIN": "https://amport.a4999360.workers.dev"
-  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

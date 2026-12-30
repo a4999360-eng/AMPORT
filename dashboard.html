@@ -62,6 +62,18 @@
         <div id="dash-workspace" hidden>
           <div id="dash-alert" class="notice-box" hidden style="margin-bottom:18px;"></div>
 
+          <div class="doc-card" style="margin-bottom:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <span class="mono-kicker">INSTANT OWNER ALERTS // $0 FREE</span>
+              <strong style="display:block; margin-top:4px;">تنبيهات المالك الفورية (الموبايل / الكمبيوتر / الإيميل)</strong>
+              <p id="dash-alert-meta" style="margin:4px 0 0; font-size:0.84rem; color:var(--muted);">يوصلك تنبيه لحظي عند تسجيل أي سلة جديدة أو طلب جديد.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="dash-enable-push-btn" class="btn btn-primary btn-sm">تفعيل تنبيهات هذا الجهاز</button>
+              <button type="button" id="dash-test-push-btn" class="btn btn-outline btn-sm">تجربة تنبيه الآن</button>
+            </div>
+          </div>
+
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px;">
             <div id="dash-stats" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
             <button type="button" id="dash-refresh-btn" class="btn btn-outline btn-sm">تحديث البيانات</button>
@@ -85,6 +97,6 @@
     </section>
   </main>
 
-  <script defer src="js/dashboard.js?v=20261230a"></script>
+  <script defer src="js/dashboard.js?v=20261230b"></script>
 </body>
 </html>

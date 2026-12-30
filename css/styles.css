@@ -2753,12 +2753,42 @@ main > .section:nth-of-type(n+2),
 }
 
 .admin-item-card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.dash-card-close-row {
+  position: relative;
+  padding-inline-end: 42px;
+}
+
+.dash-card-delete-btn {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.dash-card-delete-btn:hover {
+  background: var(--black);
+  color: var(--pure-white);
+  border-color: var(--black);
 }
 
 .admin-item-card.is-hidden-product {

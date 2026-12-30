@@ -284,6 +284,77 @@ function buildManualWhatsAppUrl(phoneE164, customerName, recoverUrl) {
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 
+let ownerTableReady = false;
+async function ensureOwnerPushTable(env) {
+  if (ownerTableReady) return;
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS owner_push_subscriptions (
+       id TEXT PRIMARY KEY,
+       endpoint TEXT NOT NULL UNIQUE,
+       p256dh TEXT NOT NULL,
+       auth TEXT NOT NULL,
+       user_agent TEXT DEFAULT '',
+       active INTEGER NOT NULL DEFAULT 1,
+       created_at INTEGER NOT NULL,
+       updated_at INTEGER NOT NULL
+     )`
+  ).run();
+  ownerTableReady = true;
+}
+
+async function notifyOwnerAll(env, originBase, alertObj) {
+  const tasks = [];
+  const dashUrl = originBase ? `${originBase}/dashboard.html` : "/dashboard.html";
+
+  // 1. Instant Web Push to all subscribed owner devices (phone / desktop)
+  tasks.push(
+    (async () => {
+      try {
+        await ensureOwnerPushTable(env);
+        const { results } = await env.DB.prepare(
+          "SELECT id, endpoint, p256dh, auth FROM owner_push_subscriptions WHERE active = 1"
+        ).all();
+        const now = Date.now();
+        for (const sub of results || []) {
+          const pushRes = await sendWebPush(env, sub, {
+            title: alertObj.title,
+            body: alertObj.body,
+            url: dashUrl,
+            tag: alertObj.tag || `amport-owner-${now}`,
+            icon: "/assets/icons/icon-192.png",
+            badge: "/assets/icons/favicon-48x48.png"
+          });
+          if (pushRes.status === 404 || pushRes.status === 410) {
+            await env.DB.prepare(
+              "UPDATE owner_push_subscriptions SET active = 0, updated_at = ? WHERE id = ?"
+            )
+              .bind(now, sub.id)
+              .run();
+          }
+        }
+      } catch {}
+    })()
+  );
+
+  // 2. Optional $0 Gmail / Apps Script webhook configured in Cloudflare Secrets
+  if (env.OWNER_EMAIL_WEBHOOK) {
+    tasks.push(
+      fetch(env.OWNER_EMAIL_WEBHOOK, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          secret: env.OWNER_WEBHOOK_SECRET || "",
+          subject: alertObj.title,
+          message: `${alertObj.body}\n\nلوحة التحكم:\n${dashUrl}`,
+          type: alertObj.type || "alert"
+        })
+      }).catch(() => {})
+    );
+  }
+
+  await Promise.allSettled(tasks);
+}
+
 async function processDueCartReminders(env, originBase) {
   const now = Date.now();
   const { results } = await env.DB.prepare(
@@ -348,7 +419,7 @@ async function processDueCartReminders(env, originBase) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -519,6 +590,16 @@ export default {
               now
             )
             .run();
+
+          const totalStr = currency === "USD" ? `$${totalUsd} USD` : `${totalEgp} EGP`;
+          const alertWork = notifyOwnerAll(env, url.origin, {
+            type: "abandoned_cart",
+            tag: `amport-cart-${draftId}`,
+            title: `AMPORT — سلة جديدة قيد الانتظار (${customerName})`,
+            body: `العميل ${customerName} (${phoneE164}) سجل بياناته بسلة قيمتها ${totalStr} ولسه ما أكدش الطلب.`
+          });
+          if (ctx && ctx.waitUntil) ctx.waitUntil(alertWork);
+          else await alertWork;
         }
 
         return json({ ok: true, draftId });
@@ -634,6 +715,16 @@ export default {
           .bind(now, now, draftId || "", sessionKey, phoneE164)
           .run();
 
+        const custDisplayName = String(body.customer.name || "").trim().slice(0, 120);
+        const orderAlertWork = notifyOwnerAll(env, url.origin, {
+          type: "new_order",
+          tag: `amport-order-${orderId}`,
+          title: `AMPORT — طلب جديد ${orderId} (${body.totalFormatted || ""})`,
+          body: `العميل ${custDisplayName} (${phoneE164}) — ${String(body.customer.govAr || "")} · الدفع: ${String(body.paymentMethod || "cod")}`
+        });
+        if (ctx && ctx.waitUntil) ctx.waitUntil(orderAlertWork);
+        else await orderAlertWork;
+
         return json({ ok: true, orderId });
       }
 
@@ -676,12 +767,16 @@ export default {
         }
 
         if (path === "/api/admin/dashboard" && request.method === "GET") {
+          await ensureOwnerPushTable(env);
           const cartsRes = await env.DB.prepare(
             "SELECT * FROM abandoned_carts ORDER BY updated_at DESC LIMIT 100"
           ).all();
           const ordersRes = await env.DB.prepare(
             "SELECT * FROM orders ORDER BY created_at DESC LIMIT 100"
           ).all();
+          const ownerSubsRes = await env.DB.prepare(
+            "SELECT COUNT(*) AS cnt FROM owner_push_subscriptions WHERE active = 1"
+          ).first();
 
           const carts = [];
           for (const row of cartsRes.results || []) {
@@ -728,7 +823,75 @@ export default {
             createdAt: o.created_at
           }));
 
-          return json({ ok: true, carts, orders });
+          return json({
+            ok: true,
+            carts,
+            orders,
+            ownerAlerts: {
+              pushDevices: Number((ownerSubsRes && ownerSubsRes.cnt) || 0),
+              emailWebhookConfigured: Boolean(env.OWNER_EMAIL_WEBHOOK)
+            }
+          });
+        }
+
+        if (path === "/api/admin/owner-push/subscribe" && request.method === "POST") {
+          await ensureOwnerPushTable(env);
+          const body = await request.json().catch(() => null);
+          const sub = body && body.subscription;
+          if (
+            !sub ||
+            typeof sub.endpoint !== "string" ||
+            !sub.endpoint.startsWith("https://") ||
+            !sub.keys ||
+            typeof sub.keys.p256dh !== "string" ||
+            typeof sub.keys.auth !== "string"
+          ) {
+            return json({ ok: false, error: "Invalid push subscription" }, 400);
+          }
+
+          const now = Date.now();
+          const subId = await sha256Hex("owner:" + sub.endpoint);
+          const ua = (request.headers.get("User-Agent") || "").slice(0, 180);
+          await env.DB.prepare(
+            `INSERT INTO owner_push_subscriptions (id, endpoint, p256dh, auth, user_agent, active, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+             ON CONFLICT(endpoint) DO UPDATE SET
+               p256dh = excluded.p256dh,
+               auth = excluded.auth,
+               user_agent = excluded.user_agent,
+               active = 1,
+               updated_at = excluded.updated_at`
+          )
+            .bind(subId, sub.endpoint, sub.keys.p256dh, sub.keys.auth, ua, now, now)
+            .run();
+
+          return json({ ok: true, subId });
+        }
+
+        if (path === "/api/admin/owner-push/test" && request.method === "POST") {
+          await notifyOwnerAll(env, url.origin, {
+            type: "test",
+            tag: `amport-owner-test-${Date.now()}`,
+            title: "AMPORT — اختبار تنبيه المالك ✓",
+            body: "التنبيهات الفورية شغّالة على هذا الجهاز! هيوصلك إشعار فوراً عند أي طلب جديد أو سلة غير مكتملة."
+          });
+          return json({ ok: true });
+        }
+
+        if (path === "/api/admin/orders/delete" && request.method === "POST") {
+          const body = await request.json().catch(() => null);
+          const id = String((body && body.id) || "");
+          if (!id) return json({ ok: false, error: "Order id required" }, 400);
+          await env.DB.prepare("DELETE FROM orders WHERE id = ?").bind(id).run();
+          return json({ ok: true });
+        }
+
+        if (path === "/api/admin/carts/delete" && request.method === "POST") {
+          const body = await request.json().catch(() => null);
+          const id = String((body && body.id) || "");
+          if (!id) return json({ ok: false, error: "Cart id required" }, 400);
+          await env.DB.prepare("DELETE FROM abandoned_carts WHERE id = ?").bind(id).run();
+          return json({ ok: true });
         }
 
         if (path === "/api/admin/orders/status" && request.method === "POST") {

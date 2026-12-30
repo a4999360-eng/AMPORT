@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amport-pwa-v3';
+const CACHE_NAME = 'amport-pwa-v4';
 const PRECACHE_URLS = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -29,8 +29,10 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.endsWith('/admin.html') ||
+    url.pathname.endsWith('/admin') ||
     url.pathname.endsWith('/js/admin.js') ||
     url.pathname.endsWith('/dashboard.html') ||
+    url.pathname.endsWith('/dashboard') ||
     url.pathname.endsWith('/js/dashboard.js')
   ) return;
 
@@ -85,8 +87,8 @@ self.addEventListener('push', (event) => {
       body: payload.body,
       icon: payload.icon,
       badge: payload.badge,
-      tag: 'amport-cart-reminder',
-      renotify: false,
+      tag: payload.tag || 'amport-cart-reminder',
+      renotify: Boolean(payload.tag),
       data: { url: payload.url || '/cart.html' }
     })
   );

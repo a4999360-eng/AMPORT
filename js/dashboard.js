@@ -7,9 +7,62 @@
   const logoutBtn = document.getElementById("dash-logout-btn");
   const refreshBtn = document.getElementById("dash-refresh-btn");
   const alertBox = document.getElementById("dash-alert");
+  const alertMetaEl = document.getElementById("dash-alert-meta");
+  const enableOwnerPushBtn = document.getElementById("dash-enable-push-btn");
+  const testOwnerPushBtn = document.getElementById("dash-test-push-btn");
   const statsEl = document.getElementById("dash-stats");
   const cartsEl = document.getElementById("dash-carts-list");
   const ordersEl = document.getElementById("dash-orders-list");
+
+  function b64UrlToUint8(b64) {
+    const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const arr = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+
+  async function enableOwnerPushOnDevice() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      showAlert("المتصفح الحالي لا يدعم إشعارات Push (جرّب Chrome/Edge على أندرويد أو الكمبيوتر، أو ثبّت التطبيق على الآيفون).", true);
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      showAlert("يجب السماح بالإشعارات من المتصفح عشان يوصلك التنبيه الفوري.", true);
+      return;
+    }
+    try {
+      const keyRes = await fetch("/api/push/public-key").then((r) => r.json());
+      if (!keyRes || !keyRes.ok || !keyRes.publicKey) {
+        showAlert("مفتاح الإشعارات غير متوفر على السيرفر.", true);
+        return;
+      }
+      const reg = await navigator.serviceWorker.register("./sw.js");
+      await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: b64UrlToUint8(keyRes.publicKey)
+        });
+      }
+      const res = await fetch("/api/admin/owner-push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub.toJSON() })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        showAlert("✓ تم تفعيل تنبيهات المالك الفورية على هذا الجهاز بنجاح! هيوصلك إشعار عند أي طلب أو سلة جديدة.");
+        loadDashboard();
+      } else {
+        showAlert(data.error || "تعذّر حفظ اشتراك التنبيه.", true);
+      }
+    } catch {
+      showAlert("تعذّر تفعيل إشعارات هذا الجهاز (تأكد من فتح الموقع عبر HTTPS).", true);
+    }
+  }
 
   const STATUS_LABELS = {
     pending: "في انتظار ساعة التذكير",
@@ -47,6 +100,16 @@
   function renderDashboard(data) {
     const carts = data.carts || [];
     const orders = data.orders || [];
+    const ownerAlerts = data.ownerAlerts || {};
+
+    if (alertMetaEl) {
+      const pushCount = Number(ownerAlerts.pushDevices || 0);
+      const emailOk = Boolean(ownerAlerts.emailWebhookConfigured);
+      alertMetaEl.innerHTML =
+        `أجهزة المالك المفعّلة للتنبيه الفوري: <strong>${pushCount}</strong> · تنبيه الإيميل: <strong>${
+          emailOk ? "مفعّل ✓" : "اختياري (غير مربوط بعد)"
+        }</strong>`;
+    }
 
     const pendingCount = carts.filter((c) => c.status === "pending").length;
     const remindedCount = carts.filter((c) => c.status === "reminded" || c.status === "recovered").length;
@@ -68,7 +131,8 @@
           const minsLeft = Math.max(0, Math.round((Number(c.remindAt) - Date.now()) / 60000));
           const totalDisp = c.currency === "USD" ? `$${c.totalUsd} USD` : `${c.totalEgp} EGP`;
           return `
-            <article class="admin-item-card">
+            <article class="admin-item-card dash-card-close-row">
+              <button type="button" class="dash-card-delete-btn" data-delete-cart="${esc(c.id)}" title="حذف السلة" aria-label="حذف السلة">✕</button>
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:flex-start;">
                 <div>
                   <strong style="font-size:1.05rem;">${esc(c.customerName)}</strong>
@@ -107,6 +171,24 @@
           `;
         })
         .join("");
+
+      cartsEl.querySelectorAll("[data-delete-cart]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-delete-cart");
+          if (!window.confirm("حذف هذه السلة المتروكة من الصفحة نهائياً؟")) return;
+          const res = await fetch("/api/admin/carts/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id })
+          });
+          if (res.ok) {
+            showAlert("تم حذف السلة بنجاح.");
+            loadDashboard();
+          } else {
+            showAlert("تعذّر حذف السلة.", true);
+          }
+        });
+      });
 
       cartsEl.querySelectorAll("[data-copy-link]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -164,7 +246,8 @@
             .map((it) => `${esc(it.nameAr || it.productId)} (${esc(it.size)}) × ${Number(it.qty)}`)
             .join(" · ");
           return `
-            <article class="admin-item-card">
+            <article class="admin-item-card dash-card-close-row">
+              <button type="button" class="dash-card-delete-btn" data-delete-order="${esc(o.id)}" title="حذف الطلب" aria-label="حذف الطلب">✕</button>
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:flex-start;">
                 <div>
                   <strong style="font-size:1.05rem;">${esc(o.id)} — ${esc(o.customerName)}</strong>
@@ -189,6 +272,24 @@
           `;
         })
         .join("");
+
+      ordersEl.querySelectorAll("[data-delete-order]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-delete-order");
+          if (!window.confirm(`حذف الطلب ${id} من الصفحة نهائياً؟`)) return;
+          const res = await fetch("/api/admin/orders/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id })
+          });
+          if (res.ok) {
+            showAlert(`تم حذف الطلب ${id} بنجاح.`);
+            loadDashboard();
+          } else {
+            showAlert("تعذّر حذف الطلب.", true);
+          }
+        });
+      });
 
       ordersEl.querySelectorAll("[data-order-status]").forEach((sel) => {
         sel.addEventListener("change", async () => {
@@ -256,6 +357,20 @@
   });
 
   refreshBtn.addEventListener("click", loadDashboard);
+
+  if (enableOwnerPushBtn) {
+    enableOwnerPushBtn.addEventListener("click", enableOwnerPushOnDevice);
+  }
+  if (testOwnerPushBtn) {
+    testOwnerPushBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/admin/owner-push/test", { method: "POST" });
+      if (res.ok) {
+        showAlert("تم إرسال تنبيه التجربة للأجهزة المفعّلة (والإيميل لو مربوط).");
+      } else {
+        showAlert("تعذّر إرسال تنبيه التجربة.", true);
+      }
+    });
+  }
 
   loadDashboard();
 })();
