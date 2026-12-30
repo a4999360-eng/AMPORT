@@ -352,6 +352,20 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    if (
+      path.startsWith("/worker/") ||
+      path === "/worker" ||
+      path === "/wrangler.jsonc" ||
+      path === "/schema.sql" ||
+      path === "/firestore.rules" ||
+      path === "/package.json" ||
+      path === "/package-lock.json" ||
+      path === "/.assetsignore" ||
+      path === "/.gitignore"
+    ) {
+      return new Response("Not Found", { status: 404 });
+    }
+
     if (!path.startsWith("/api/")) {
       return env.ASSETS.fetch(request);
     }

@@ -1,11 +1,21 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "amport-store",
+  "name": "amport",
   "main": "worker/index.js",
   "compatibility_date": "2026-01-01",
   "assets": {
     "directory": ".",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/worker/*",
+      "/wrangler.jsonc",
+      "/schema.sql",
+      "/firestore.rules",
+      "/package.json",
+      "/package-lock.json",
+      "/.assetsignore",
+      "/.gitignore"
+    ]
   },
   "d1_databases": [
     {
